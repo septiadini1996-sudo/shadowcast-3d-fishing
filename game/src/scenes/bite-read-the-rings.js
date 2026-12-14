@@ -12,11 +12,10 @@ export function drawBite(ctx,state,buttons){const {tip}=drawLake(ctx,state,'bite
  ctx.shadowColor='rgba(255,190,90,0.9)';ctx.shadowBlur=26;ctx.fillStyle='#fff3c4';
  ctx.strokeStyle='rgba(70,45,20,0.85)';ctx.lineWidth=7;
  ctx.strokeText('BITE!',512,178);ctx.fillText('BITE!',512,178);ctx.restore();
-  panel(ctx, 242, 216, 540, 58, 0.88);
-  text(ctx, 'READ THE RINGS · HOOK ON RING ' + ring, 512, 238, 22, '#ffffff', 'center');
-  text(ctx, 'cast ' + tip.cast + 'm + shadow ' + tip.shadow + 'm = tip ' + tip.tip
-    + 'm · window ' + win + 'ms · offset ' + offset + 'ms',
-    512, 261, 15, '#ffd166', 'center');
+  panel(ctx,242,216,540,58,.88);
+ text(ctx,'READ THE RINGS · HOOK ON RING '+ring,512,238,22,'#fff','center');
+ text(ctx,'cast '+tip.cast+'m + shadow '+tip.shadow+'m = tip '+tip.tip
+  +'m · window '+win+'ms · offset '+offset+'ms',512,261,15,'#ffd166','center');
   let x = 30;
   x += chip(ctx, x, 96, 'SPOT ' + state.spot.name.toUpperCase(), '#bfe3c8') + 10;
   x += chip(ctx, x, 96, 'LURE ' + state.lure.name.toUpperCase(), '#cfe0f2') + 10;

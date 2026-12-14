@@ -19,8 +19,7 @@ export function drawCaught(ctx,state,buttons){drawLake(ctx,state,'fight');
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 13); ctx.fill(); ctx.restore();
     text(ctx, label, b.x + b.w / 2, b.y + 27, 17, '#2c2119', 'center');
   });
-  drawCatalogueStrip(ctx);
-}
+ drawCatalogueStrip(ctx);}
 export function drawPlan(ctx,state,buttons){const {tip}=drawLake(ctx,state,'calm');
  const moves=planMoves(state);drawTopBar(ctx,state,buttons);
  drawPlanBanner(ctx,state,tip,moves);drawForecast(ctx,forecastRows(state));
