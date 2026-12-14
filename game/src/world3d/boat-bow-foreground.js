@@ -34,18 +34,12 @@ export function drawBoatBow(ctx, time){
   ctx.moveTo(232,522+bob+dy); ctx.lineTo(bow[0],bow[1]+dy);
   ctx.lineTo(684+dy,640+dy); ctx.stroke();
  }
- screenPoly(ctx,[[296,580+bob],[600,558+bob+roll],[626,594+bob],[322,618+bob]],'#774126');
- screenPoly(ctx,[[296,580+bob],[600,558+bob+roll],[608,570+bob],[306,592+bob]],'#bc814e');
+ screenPoly(ctx,[[296,580+bob],[600,558+bob+roll],[626,594+bob],[322,618+bob]],'#8a5a34');
  ctx.restore(); drawCreel(ctx,100,538+bob);
 }
 function drawCreel(ctx, x, y){
  ctx.save();
- ctx.fillStyle='#1e120a61'; ctx.beginPath();
- ctx.ellipse(x+60,y+84,68,12,0,0,7); ctx.fill();
- const grad=ctx.createLinearGradient(x,y,x+118,y);
- grad.addColorStop(0,'#7c5226'); grad.addColorStop(0.45,'#c08b47');
- grad.addColorStop(0.8,'#9a6c34'); grad.addColorStop(1,'#6e4822');
- ctx.fillStyle=grad; ctx.beginPath(); ctx.roundRect(x,y,118,78,12); ctx.fill();
+ ctx.fillStyle='#a87c42'; ctx.beginPath(); ctx.roundRect(x,y,118,78,12); ctx.fill();
  ctx.strokeStyle='#5a3a18bf'; ctx.lineWidth=3;
  for(let i=1;i<4;i++){
   ctx.beginPath(); ctx.moveTo(x,y+i*20); ctx.lineTo(x+118,y+i*20); ctx.stroke();

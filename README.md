@@ -7,8 +7,9 @@
 3D first-person fishing for [make.fun](https://make.fun). A raw WebGL shader
 renders the lake space: perspective water plane, moving normals, reflected
 sky, ridges and pines, a broken gold sun road, fog and a ghost fish below.
-Canvas 2D draws fish, rod, boat and HUD, and is the full fallback if WebGL
-is unavailable (`?webgl=0` forces it). Cast a lure whose shadow stretches
+Expanding rings, gravity droplets and a thin crown follow lure entry, bite
+and fish leap, then settle. Canvas 2D draws fish, rod, boat and HUD, and is
+the full fallback if WebGL is unavailable (`?webgl=0`). Cast a lure whose shadow stretches
 over still water, 07:00-18:00. Fish strike the shadow tip, never the lure.
 Waiting deepens shadow and fish but burns hours; spots and weather move
 shadow, window and price; matched bait widens the hook window.

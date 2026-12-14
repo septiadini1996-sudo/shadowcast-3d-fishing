@@ -3,7 +3,8 @@ import { drawSky, drawBirds } from '../world3d/sky-sun-and-mountains.js';
 import { drawWater } from '../world3d/water-plane-perspective.js';
 import { drawPineShore, drawReedsAndLilies } from '../world3d/pine-shore-and-reeds.js';
 import { drawShadowStrike, drawLure } from '../world3d/shadow-strike-on-water.js';
-import { drawFish, drawFishShadow, drawSplash } from '../world3d/fish-mesh-leaping.js';
+import { drawFish, drawFishShadow, drawWaterEvent, waterEnergy }
+ from '../world3d/fish-mesh-leaping.js';
 import { drawBoatBow } from '../world3d/boat-bow-foreground.js';
 import { drawRodAndLine } from '../world3d/rod-reel-and-line.js';
 import { shadowTip } from '../logic/shadow-length-from-sun.js';
@@ -21,10 +22,16 @@ export function drawLake(ctx, state, moment){
   moment==='bite'?state.ring:3,state.weather);
  if(!state.webgl) drawReedsAndLilies(ctx,cam,state.time,state.spot,state.weather);
  const lurePx=drawLure(ctx,cam,lure,state.lure,state.time);
+ const castAge=state.time-(state.castAt??-9);
+ drawWaterEvent(ctx,lurePx.x,lurePx.y+10,30,castAge,0.72);
  const tipPx=project(cam,tipPoint.x,0,tipPoint.z); tipPx.y+=14;
  let target=lurePx;
  if(moment==='fight'&&state.pending){
-  const fishX=tipPx.x+26, fishY=tipPx.y-74+Math.sin(state.time*2.1)*8;
+  const fightAge=Math.max(0,state.time-(state.fightAt??state.time));
+  const leapAge=fightAge%2.8, leap=Math.sin(Math.min(leapAge/1.15,1)*Math.PI);
+  const energy=waterEnergy(leapAge);
+  const fishX=tipPx.x+26+Math.sin(state.time*0.9)*7;
+  const fishY=tipPx.y-38-leap*58+Math.sin(state.time*2.1)*3;
   drawFishShadow(ctx,fishX-6,tipPx.y+12,96);
   ctx.save(); ctx.globalAlpha=0.34;
   drawFish(ctx,fishX+14,tipPx.y+30,88,state.pending.species,
@@ -34,21 +41,23 @@ export function drawLake(ctx, state, moment){
   for(let slice=0;slice<6;slice++){
    ctx.save(); ctx.globalAlpha=reflect*0.8-slice*0.04;
    ctx.beginPath(); ctx.rect(fishX-180,tipPx.y+14+slice*10,360,10); ctx.clip();
-   ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)*(2+slice*1.8),tipPx.y+16);
+   ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)
+    *(1.2+slice*1.1+energy*(3+slice*2.4)),tipPx.y+16);
    ctx.scale(1,-0.32); ctx.translate(-fishX,-(tipPx.y+16));
    drawFish(ctx,fishX,tipPx.y+16+(tipPx.y-fishY)*0.32,94,
     state.pending.species,0.16,state.time,state.pending.form);
    ctx.restore();
   }
-  drawSplash(ctx,tipPx.x+2,tipPx.y+6,44,state.time);
+  drawWaterEvent(ctx,tipPx.x+2,tipPx.y+6,48,leapAge,1);
   const mouth=drawFish(ctx,fishX,fishY,94,state.pending.species,
-   -0.16,state.time,state.pending.form);
+   -0.34+leap*0.3,state.time,state.pending.form);
   target={x:mouth.mouthX,y:mouth.mouthY};
-  drawSplash(ctx,fishX-118,tipPx.y+12,28,state.time+2);
+  drawWaterEvent(ctx,fishX-118,tipPx.y+12,30,leapAge+0.18,0.62);
  }
  if(moment==='bite'){
   const dip=Math.sin(state.time*6)*5;
-  drawSplash(ctx,tipPx.x,tipPx.y+4,38,state.time);
+  drawWaterEvent(ctx,tipPx.x,tipPx.y+4,40,
+   (state.ringPhaseMs||0)/1000%2.8,0.82);
   ctx.save();
   for(const [dy,r,c] of [[-8,10,'#e2543e'],[-14,5.5,'#ffffff']]){
    ctx.fillStyle=c; ctx.beginPath();
@@ -74,10 +83,7 @@ function grade(ctx, hour, weather){
  }
  if(light<0.75){ ctx.fillStyle=`rgba(42,54,78,${(0.75-light)*0.32})`;
   ctx.fillRect(0,0,1024,640); }
- const vig=ctx.createRadialGradient(512,310,300,512,320,760);
- vig.addColorStop(0,'#0a0e1c00');
- vig.addColorStop(1,`rgba(10,14,28,${mood.vignette})`);
- ctx.fillStyle=vig; ctx.fillRect(0,0,1024,640); ctx.restore();
+ ctx.restore();
 }
 function drawForegroundReeds(ctx, time, weather){
  const reeds=ruleById('feel-reeds'), gust=weather?.gust||0;
@@ -94,10 +100,6 @@ function drawForegroundReeds(ctx, time, weather){
   ctx.strokeStyle=`rgba(255,216,160,${reeds.rim})`; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(baseX+3,650);
   ctx.quadraticCurveTo(baseX+lean*0.4+3,470,baseX+lean+3,292+i*27); ctx.stroke();
-  if(i%2===0){
-   ctx.fillStyle='#60402499'; ctx.beginPath();
-   ctx.ellipse(baseX+lean,284+i*27,6.5,21,lean/220,0,7); ctx.fill();
-  }
  }
  ctx.restore();
 }

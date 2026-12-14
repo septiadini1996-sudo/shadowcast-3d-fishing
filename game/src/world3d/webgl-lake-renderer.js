@@ -2,7 +2,7 @@ const VERT = `attribute vec2 a;varying vec2 v;
 void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const FRAG = `
 precision highp float;varying vec2 v;
-uniform float uTime,uHour,uLight,uGust,uLean,uRain,uMist,uCover,uHue,uGhost,uSway;
+uniform float uTime,uHour,uLight,uGust,uLean,uRain,uMist,uCover,uHue,uGhost,uSway,uSplash;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
@@ -105,6 +105,11 @@ float phase=wp.y*7.5-uTime*(.7+uGust)+noise(wp*1.3)*2.2;
 float ripple=smoothstep(.96,1.,sin(phase)*.5+.5);
 ripple*=smoothstep(90.,18.,dist)*(.055+uGust*.10);
 col+=vec3(.75,.88,.86)*ripple;
+float ringD=length((wp-vec2(2.16,16.15))*vec2(.55,1.));
+float ringBand=smoothstep(.16,.02,abs(ringD-(0.5+uSplash*2.6)));
+float lureD=length((wp-vec2(-.4,10.1))*vec2(.7,1.));
+float lureBand=smoothstep(.13,.02,abs(lureD-(0.35+uSplash*1.7)));
+col+=vec3(.82,.94,.92)*(ringBand*.16+lureBand*.10)*(1.-uSplash);
 float shadow=smoothstep(.72,.08,segDist(wp,vec2(-.4,10.1),vec2(2.16,16.15)))*.20;
 col*=1.-shadow;
 vec2 gp=(wp-vec2(2.45,15.2))/vec2(2.7,.62);
@@ -158,7 +163,7 @@ export function createLakeRenderer(canvas, onLost){
     gl.bufferData(gl.ARRAY_BUFFER,
       new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const names = ['uTime','uHour','uLight','uGust','uLean','uRain',
-      'uMist','uCover','uHue','uGhost','uSway'];
+      'uMist','uCover','uHue','uGhost','uSway','uSplash'];
     const u = names.map(name => gl.getUniformLocation(program, name));
     const attrib = gl.getAttribLocation(program, 'a');
     api.resize = () => {
@@ -180,7 +185,9 @@ export function createLakeRenderer(canvas, onLost){
         w.gust ?? .08, w.lean || 0, w.rain || 0, w.mist || 0,
         state.spot?.cover ?? .45, state.spot?.hue ?? 120,
         moment === 'fight' && state.pending ? 1 : .22,
-        Math.sin((state.time || 0) * .6) * .035];
+        Math.sin((state.time || 0) * .6) * .035,
+        Math.min(Math.max(((state.time || 0)
+          - (moment === 'fight' ? state.fightAt : state.castAt)) % 2.8, 0) / 2.8, 1)];
       values.forEach((value, i) => gl.uniform1f(u[i], value));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       api.frames += 1; return true;

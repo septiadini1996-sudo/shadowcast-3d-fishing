@@ -154,12 +154,6 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
  }
  ctx.strokeStyle='#10151cd9'; ctx.lineWidth=Math.max(1.6,S*0.03);
  ctx.beginPath(); ctx.arc(S*0.92,S*0.09,S*0.1,0.4,2.4); ctx.stroke();
- ctx.fillStyle='#f5fcfcd9'; // streaming droplets
- for(let i=0;i<14;i++){
-  ctx.beginPath();
-  ctx.arc(-S*1.05+i*S*0.15,S*0.44+((i*37)%6)*S*0.06+Math.sin(time*6+i)*2,
-   Math.max(1.3,S*0.02),0,7); ctx.fill();
- }
  ctx.restore();
  return {mouthX:x+Math.cos(angle)*S*1.1,mouthY:y+Math.sin(angle)*S*1.1};
 }
@@ -171,29 +165,43 @@ export function drawFishShadow(ctx, x, y, size){
  ctx.ellipse(x+size*0.12,y+3,size*0.95,size*0.1,-0.06,0,7); ctx.fill();
  ctx.restore();
 }
-export function drawSplash(ctx, x, y, size, time){
+export function waterEnergy(age){ return Math.exp(-Math.max(0,age)*1.45); }
+export function drawWaterEvent(ctx,x,y,size,age,strength=1){
+ if(age<0||age>3.2) return;
+ const rule=ruleById('feel-splash'), ease=1-Math.exp(-age*2.4);
  ctx.save(); ctx.lineCap='round';
- const splash=ruleById('feel-splash');
- ctx.fillStyle='rgba(240,250,248,0.28)'; ctx.beginPath();
- ctx.ellipse(x,y+3,size*0.82,size*0.17,0,0,7); ctx.fill();
- ctx.strokeStyle='rgba(250,253,252,0.75)'; ctx.lineWidth=2;
- ctx.beginPath(); ctx.ellipse(x,y+2,size*0.66,size*0.13,0,Math.PI*1.05,Math.PI*1.95);
- ctx.stroke();
- const drops=Math.round(splash.drops*0.7);
- for(let i=0;i<drops;i++){
-  const a=-Math.PI*(0.1+i/(drops+1)*0.8);
-  const len=size*splash.crown*(0.3+((i*37)%10)/16)*(0.92+Math.sin(time*6+i)*0.08);
-  const ex=x+Math.cos(a)*len, ey=y+Math.sin(a)*len*0.72;
-  ctx.strokeStyle='rgba(245,252,252,0.5)'; ctx.lineWidth=1.7;
-  ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*size*0.3,y-2);
-  ctx.quadraticCurveTo(x+Math.cos(a)*len*0.7,y+Math.sin(a)*len*0.62,ex,ey);
-  ctx.stroke();
-  ctx.fillStyle='rgba(250,253,253,0.92)'; ctx.beginPath();
-  ctx.arc(ex,ey,1.5+(i%3)*0.7,0,7); ctx.fill();
+ for(let i=0;i<4;i++){
+  const local=age-i*0.24; if(local<0) continue;
+  const grow=1-Math.exp(-local*1.65), r=size*(0.42+grow*(1.55+i*0.34));
+  const alpha=strength*(0.52-i*0.1)*Math.exp(-local*0.92);
+  ctx.strokeStyle=`rgba(244,252,250,${alpha})`;
+  ctx.lineWidth=Math.max(0.8,2.2-i*0.34-grow*0.7);
+  ctx.beginPath(); ctx.ellipse(x,y+4+i*2,r,r*0.19,0,0,7); ctx.stroke();
  }
- for(const [r,a] of [[1.0,0.5],[1.42,0.3],[1.85,0.16]].slice(0,splash.rings)){
-  ctx.strokeStyle=`rgba(245,252,252,${a})`; ctx.lineWidth=1.9;
-  ctx.beginPath(); ctx.ellipse(x,y+5,size*r,size*r*0.2,0,0,7); ctx.stroke();
+ const crown=Math.sin(Math.min(age/0.72,1)*Math.PI)*strength;
+ if(crown>0.03){
+  ctx.strokeStyle=`rgba(250,253,252,${0.62*crown})`; ctx.lineWidth=1.7;
+  ctx.beginPath();
+  ctx.ellipse(x,y+1,size*(0.48+ease*0.34),size*0.11*(0.6+crown),
+   0,Math.PI*1.04,Math.PI*1.96); ctx.stroke();
+ }
+ const drops=Math.round(rule.drops*0.72*strength);
+ for(let i=0;i<drops;i++){
+  const seed=(i*37%13)/13, delay=seed*0.1, t=age-delay;
+  if(t<0||t>1.05) continue;
+  const vx=(i/(drops-1)-0.5)*size*1.55;
+  const vy=-size*rule.crown*(0.72+seed*0.62)*strength;
+  const px=x+vx*t, py=y+vy*t+size*1.72*t*t;
+  if(py>y+7) continue;
+  const alpha=Math.max(0,0.92-t*0.72)*strength;
+  ctx.strokeStyle=`rgba(238,250,250,${alpha*0.5})`; ctx.lineWidth=1.25;
+  ctx.beginPath(); ctx.moveTo(px-vx*0.045,py-(vy+size*3.44*t)*0.045);
+  ctx.lineTo(px,py); ctx.stroke();
+  ctx.fillStyle=`rgba(252,254,253,${alpha})`; ctx.beginPath();
+  ctx.arc(px,py,1.15+(i%3)*0.55,0,7); ctx.fill();
  }
  ctx.restore();
+}
+export function drawSplash(ctx,x,y,size,time){
+ drawWaterEvent(ctx,x,y,size,time%2.8,0.9);
 }

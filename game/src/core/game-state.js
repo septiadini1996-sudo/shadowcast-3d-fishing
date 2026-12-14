@@ -15,12 +15,13 @@ export function createState(){
     sound:true, log:[], held:[], pending:null, fight:null,
     ring:0, ringPhaseMs:0, hookWindowMs:0, lastHookOffsetMs:null,
     message:'', codexPage:0, shopNote:'', junk:null, time:0,
+    castAt:-9, hookAt:-9, fightAt:-9,
   };
 }
 export function snapshotState(shot){
   const s = createState();
   s.caught = 2; s.dayGold = 18; s.purse = 230; s.journal = 12; s.casts = 3;
-  s.baitStock.shad = 1;
+  s.baitStock.shad = 1; s.castAt = 1.82; s.hookAt = 2.02; s.fightAt = 1.72;
   s.log = [
     { name:'Silver Roach', form:'Plain', weight:0.4, gold:9, fate:'sold', hour:9 },
     { name:'Reed Perch', form:'Bright', weight:0.8, gold:9, fate:'sold', hour:13 },

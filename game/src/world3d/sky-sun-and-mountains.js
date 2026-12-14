@@ -12,11 +12,6 @@ export function drawSky(ctx, hour, weather){
     : [[0, '#5f9fc4'], [.42, '#a9cbc0'], [.76, '#ecd3a0'], [1, '#f8cd8f']];
   for (const [at, color] of stops) sky.addColorStop(at, color);
   ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 302);
-  const halo = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 300);
-  halo.addColorStop(0, `rgba(255,240,180,${.5 + light * .4})`);
-  halo.addColorStop(.18, `rgba(255,204,120,${.24 + light * .28})`);
-  halo.addColorStop(1, 'rgba(255,170,90,0)');
-  ctx.fillStyle = halo; ctx.fillRect(sunX - 310, sunY - 310, 620, 620);
   drawClouds(ctx, dusk, sunX, weather);
   ctx.save(); ctx.globalAlpha = .35 + light * .65;
   for (const [r, color] of [[27, '#ffe2a08c'], [19, '#fff3c4'], [12, '#fffffaf2']]){

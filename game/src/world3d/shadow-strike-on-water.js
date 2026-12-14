@@ -35,11 +35,6 @@ export function drawLure(ctx, cam, lurePoint, lure, time=0){
  ctx.save();
  ctx.fillStyle='#0e1e2a6b'; ctx.beginPath();
  ctx.ellipse(p.x+s*0.25,p.y+s*0.42,s*1.05*profile[0],s*0.26,0,0,Math.PI*2); ctx.fill();
- ctx.strokeStyle='#f0faf88c'; ctx.lineWidth=2; ctx.beginPath();
- const wake=action==='dart'?2.2:action==='hop'?1.25:1.7;
- ctx.moveTo(p.x-s*0.4,p.y+s*0.3); ctx.lineTo(p.x-s*wake,p.y+s*0.85);
- ctx.moveTo(p.x+s*0.5,p.y+s*0.3); ctx.lineTo(p.x+s*(wake+0.1),p.y+s*0.8);
- ctx.stroke();
  ctx.translate(p.x,p.y);
  ctx.rotate(action==='dart'?-0.68:action==='hop'?-0.22:-0.5);
  const flash=lure?.flash??16, L=s*profile[0], D=s*profile[1];

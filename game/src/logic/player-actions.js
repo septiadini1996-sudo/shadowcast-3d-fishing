@@ -69,6 +69,7 @@ export function applyAction(state, action){
     state.hookWindowMs = hookWindow(species, form, state.lure, baitKey,
       state.weather, tip.windowBonus);
     state.ringPhaseMs = 0; state.ring = 1; state.phase = 'bite';
+    state.castAt = state.time || 0;
     state.message = baitKey
       ? baitByKey(baitKey).label + ' eaten. Something reads the shadow...'
       : 'No ' + baitByKey(state.bait).label + ' left - bare cast, narrow window.';
@@ -94,12 +95,14 @@ export function applyAction(state, action){
     state.fight = { stamina, maxStamina:stamina, rarity,
       tension:(safe.low + safe.high) / 2, distance:9.7,
       zone:'SAFE', done:false, snapped:false };
-    state.phase = 'fight';
+    state.phase = 'fight'; state.hookAt = state.time || 0;
+    state.fightAt = state.time || 0;
     state.message = verdict.why + ' (' + state.lastHookOffsetMs + 'ms)!';
     return 'hook';
   }
   if (action === 'reel' || action === 'ease'){
     if (!state.fight) return null;
+    state.fightAt = state.time || 0;
     state.fight = fightStep(state.fight, action, rng, gearTotals(state.ownedGear));
     if (state.fight.snapped){
       state.message = 'The line snapped in the red.';
