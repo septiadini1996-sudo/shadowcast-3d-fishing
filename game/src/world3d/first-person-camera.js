@@ -1,7 +1,11 @@
-// First-person camera at the angler's eyes, low over the boat bow.
-export const CAMERA = { x:0, y:2.15, z:0, focal:560, horizon:252, sway:0 };
+import { ruleById } from '../systems/all-systems-registry.js';
+// First-person camera at the angler's eyes, low over the boat bow. Focal
+// length and eye height come from the world system rules.
+export const CAMERA = { x:0, y:ruleById('world-eyes').height, z:0,
+  focal:ruleById('world-project').focal, horizon:252, sway:0 };
 export function cameraAt(time, phase){
-  const sway = phase === 'fight' ? Math.sin(time * 1.7) * 0.05 : Math.sin(time * 0.6) * 0.03;
+  const sway = phase === 'fight' ? Math.sin(time * 1.7) * 0.05
+    : Math.sin(time * 0.6) * 0.03;
   return { ...CAMERA, x:sway, y:CAMERA.y + Math.sin(time * 0.9) * 0.04 };
 }
 export function project(cam, x, y, z){

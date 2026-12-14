@@ -1,5 +1,6 @@
 import { poly, line3d } from './polygon-painter-depth.js';
 import { drawRipple } from './water-plane-perspective.js';
+import { ruleById } from '../systems/all-systems-registry.js';
 // The mechanic itself: a soft dark shadow ribbon from lure to tip, rings at the
 // strike point. The ribbon widens and fades with distance like a real shadow.
 export function lureAndTipPoints(tip){
@@ -12,10 +13,11 @@ export function lureAndTipPoints(tip){
 }
 export function drawShadowStrike(ctx, cam, tip, time, ring){
   const { lure, tip:tipPoint } = lureAndTipPoints(tip);
+  const alpha = ruleById('world-ribbon').alpha;
   const layers = [
-    [0.34, 1.25, 'rgba(16,26,46,0.34)'],
-    [0.24, 0.92, 'rgba(14,24,44,0.44)'],
-    [0.13, 0.55, 'rgba(10,18,36,0.52)'],
+    [0.4, 1.45, `rgba(16,26,46,${alpha * 0.5})`],
+    [0.27, 1.05, `rgba(13,22,42,${alpha * 0.72})`],
+    [0.15, 0.62, `rgba(9,16,34,${alpha})`],
   ];
   for (const [w0, w1, fill] of layers){
     poly(ctx, cam, [
@@ -52,15 +54,26 @@ export function drawLure(ctx, cam, lurePoint, lure){
   ctx.stroke();
   ctx.translate(p.x, p.y);
   ctx.rotate(-0.5);
-  // Dart body: lit top facet, dark belly facet, brass eye.
-  ctx.fillStyle = '#f0765a';
+  // Body flash hue and silhouette come from the lure catalogue row.
+  const flash = lure && lure.flash !== undefined ? lure.flash : 16;
+  ctx.fillStyle = `hsl(${flash} 78% 58%)`;
   ctx.beginPath();
   ctx.moveTo(-s, 0); ctx.lineTo(-s * 0.1, -s * 0.44); ctx.lineTo(s, 0); ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#b83a28';
+  ctx.fillStyle = `hsl(${flash} 72% 36%)`;
   ctx.beginPath();
   ctx.moveTo(-s, 0); ctx.lineTo(s, 0); ctx.lineTo(-s * 0.1, s * 0.44); ctx.closePath();
   ctx.fill();
+  if (lure && lure.shape === 'frog'){
+    ctx.fillStyle = `hsl(${flash} 60% 42%)`;
+    ctx.beginPath(); ctx.arc(-s * 0.2, -s * 0.42, s * 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.42, -s * 0.4, s * 0.26, 0, Math.PI * 2); ctx.fill();
+  }
+  if (lure && lure.shape === 'moth'){
+    ctx.fillStyle = 'rgba(246,236,215,0.75)';
+    ctx.beginPath(); ctx.ellipse(-s * 0.1, -s * 0.55, s * 0.62, s * 0.24, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s * 0.1, s * 0.55, s * 0.55, s * 0.2, 0.5, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.fillStyle = '#ffd166';
   ctx.beginPath(); ctx.arc(s * 0.34, -s * 0.08, s * 0.17, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#26303c';

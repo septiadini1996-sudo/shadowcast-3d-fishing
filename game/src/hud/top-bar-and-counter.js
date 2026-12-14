@@ -1,12 +1,17 @@
 import { panel, text, chip } from './panels-and-text.js';
-// Title, hour, spot, the one main counter, and the sound toggle with speaker icon.
+import { baitByKey } from '../data/baits-gear-and-shop.js';
+// Title, hour, spot, the one main counter, lure plus bait tin, sound toggle.
 export function drawTopBar(ctx, state, buttons){
   panel(ctx, 14, 12, 996, 54, 0.78);
   text(ctx, 'SHADOWCAST 3D', 28, 40, 24, '#ffd166');
   let x = 238;
-  x += chip(ctx, x, 24, String(state.hour).padStart(2,'0') + ':00 · ' + state.spot.name.toUpperCase()) + 8;
+  x += chip(ctx, x, 24, String(state.hour).padStart(2,'0') + ':'
+    + String(state.minute || 0).padStart(2,'0') + ' · '
+    + state.spot.name.toUpperCase()) + 8;
   x += chip(ctx, x, 24, 'CAUGHT ' + state.caught + ' · DAY ' + state.dayGold + ' GOLD', '#bfe3c8') + 8;
-  chip(ctx, x, 24, state.lure.name.toUpperCase(), '#cfe0f2');
+  chip(ctx, x, 24, state.lure.name.toUpperCase() + ' · '
+    + baitByKey(state.bait).label.toUpperCase() + ' x'
+    + (state.baitStock[state.bait] || 0), '#cfe0f2');
   drawSoundButton(ctx, state, buttons);
 }
 export function drawSoundButton(ctx, state, buttons){

@@ -14,7 +14,8 @@ export function drawCaught(ctx, state, buttons){
     text(ctx, 'LANDED!', 512, 184, 34, '#ffd166', 'center');
     stars(ctx, 392, 222, row.species.rarity, 20);
     text(ctx, row.name.toUpperCase() + ' ' + row.weight.toFixed(1) + 'kg', 512, 252, 25, '#ffffff', 'center');
-    text(ctx, 'worth ' + priceCatch(row, state.hour, state.spot) + ' gold now · dusk buyer pays more',
+    text(ctx, 'worth ' + priceCatch(row, state.hour, state.spot, state.weather)
+      + ' gold now · hold for the dusk buyer',
       512, 282, 16, '#f3d9a4', 'center');
   }
   const items = [['sell','SELL NOW','#ffd166'],['hold','HOLD FOR DUSK','#bfe3c8'],['release','RELEASE','#cfe0f2']];

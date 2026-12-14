@@ -5,7 +5,10 @@ import { drawPlanBanner, drawForecast, drawMoveButtons } from '../hud/plan-card-
 import { panel, text, stars } from '../hud/panels-and-text.js';
 import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
 import { hookWindow, strikeRing } from '../logic/hook-window-and-rings.js';
-// Frame 1: the mythic strikes the shadow tip while the PLAN prices the next cast.
+import { priceCatch } from '../logic/economy-sell-hold-release.js';
+import { baitByKey } from '../data/baits-gear-and-shop.js';
+// Frame 1: the mythic strikes the shadow tip while the PLAN prices the next
+// cast. Caught 2 / day 18: the +210 is pending, not yet in the ledger.
 export function drawCover(ctx, state, buttons){
   const { tip } = drawLake(ctx, state, 'fight');
   const moves = planMoves(state);
@@ -15,12 +18,15 @@ export function drawCover(ctx, state, buttons){
   if (state.pending){
     drawStamina(ctx, state.fight, state.pending.species);
     const s = state.pending.species;
-    const win = hookWindow(s, state.pending.form, state.lure, state.bait, state.weather);
+    const win = hookWindow(s, state.pending.form, state.lure, state.bait,
+      state.weather, tip.windowBonus);
+    const gold = priceCatch(state.pending, state.hour, state.spot, state.weather);
     panel(ctx, 556, 452, 454, 66, 0.9);
     stars(ctx, 576, 476, s.rarity, 19);
-    text(ctx, s.name.toUpperCase() + ' ' + state.pending.weight.toFixed(1) + 'kg · +210 GOLD',
-      692, 476, 20, '#ffffff');
-    text(ctx, 'RING ' + strikeRing(s) + ' STRIKE · Silver Shad · window +' + win + 'ms',
+    text(ctx, s.name.toUpperCase() + ' ' + state.pending.weight.toFixed(1)
+      + 'kg · +' + gold + ' GOLD', 692, 476, 20, '#ffffff');
+    text(ctx, 'pending · RING ' + strikeRing(s) + ' · ' + baitByKey(state.bait).label
+      + ' x' + (state.baitStock[state.bait] || 0) + ' left · window ' + win + 'ms',
       783, 502, 14.5, '#f3d9a4', 'center');
   }
   drawForecast(ctx, forecastRows(state));

@@ -5,23 +5,31 @@
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/septiadini1996-sudo/shadowcast-3d-fishing/reward.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 
 A 3D first-person fishing game for [make.fun](https://make.fun). You sit in the
-boat, rod in hand, and cast a lure whose shadow stretches across the water as
-the sun moves. Fish strike the shadow tip, never the lure. Waiting grows a
-longer, deeper shadow and bigger fish, but burns lake hours and cools the
-price. Spots bend or cut the shadow, lure silhouettes draw species families,
-and the right bait widens the hook window before it is eaten.
+boat, gloved hand on the rod, and cast a lure whose shadow stretches across
+reflective water as the sun moves through 12 lake hours, 07:00-18:00. Fish
+strike the shadow tip, never the lure. Waiting grows a longer, deeper shadow
+and bigger fish, but burns the hours that could hold casts. Spots bend or cut
+the shadow, lure silhouettes draw species families, weather moves shadow,
+hook window and price, and the right bait widens the hook window before it
+is eaten from your stocked tin.
 
 ## Catalogue
 
 - 72 species in six habitats, rarity stars 1-5 plus one six-star mythic
-- 288 forms (Plain, Bright, Old, Shadow) with price and stamina modifiers
-- 48 lures: twelve bodies in four silhouettes
-- 24 spots that bend, cut or lengthen the shadow
+- 288 forms (Plain, Bright, Old, Shadow) differing in price, stamina, hook
+  window and markings in the frame
+- 48 lures: twelve bodies in four silhouettes, each with reach, window,
+  drawn family, flash hue and weight
+- 24 spots that bend, cut or lengthen the shadow, each priced by its rule
 - 12 lake hours moving the sun, 36 weather turns (six skies, six winds)
-- PLAN before commit: four moves priced in expected gold, three-hour forecast
-- Ring-timing hook, reel/ease fight, tension gauge with SAFE centre
-- Sell, hold for dusk, or release; ledger and tackle shop show the day's worth
+- PLAN before commit: four moves priced in expected gold from the forecast,
+  bait stock, travel minutes and strike chance; THEN is reachable at 18:00
+- Real-time ring hook judged by millisecond offset, reel/ease fight calmed
+  by owned gear, tension gauge DANGER-CAUTION-SAFE-CAUTION-DANGER
+- Bait tin, gear owned once, sell/hold/release, ledger and tackle shop
 - Failed casts can hook an OLD SANDAL or LAKE WEED for +0 gold
+- 120 one-task system rules under `game/src/systems/` are the rule table:
+  data, logic and renderer consume them through the registry
 
 ## Play
 

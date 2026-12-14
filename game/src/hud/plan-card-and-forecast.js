@@ -9,11 +9,12 @@ export function drawPlanBanner(ctx, state, tip, moves){
     565, 124, 15, '#ffd166', 'center');
 }
 export function drawForecast(ctx, rows){
-  // One slim strip under the PLAN banner: the next three shadow lengths.
+  // One slim strip under the PLAN banner: shadow now, next hour, then.
   const labels = ['NOW', 'NEXT', 'THEN'];
-  const line = rows.map((row, i) => labels[i] + ' ' + row.shadow + 'm').join('  ·  ');
-  panel(ctx, 342, 148, 358, 30, 0.8);
-  text(ctx, 'SHADOW  ' + line, 521, 164, 13, '#f3d9a4', 'center');
+  const line = rows.map((row, i) => labels[i] + ' ' + row.label + ' '
+    + row.shadow + 'm').join('  ·  ');
+  panel(ctx, 332, 148, 378, 30, 0.8);
+  text(ctx, 'SHADOW  ' + line, 521, 164, 12.5, '#f3d9a4', 'center');
 }
 export function drawMoveButtons(ctx, moves, buttons){
   const labels = { cast:'CAST NOW', wait:'WAIT 1H', move:'MOVE SPOT', swap:'SWAP LURE' };

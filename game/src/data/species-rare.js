@@ -5,5 +5,5 @@ export const RARE_SPECIES = [
   ['Emerald Pike',5,25,'minnow',101,145],['Opal Burbot',5,26,'worm',98,290],
   ['Solar Bream',4,16,'corn',69,40],['Storm Zander',5,27,'minnow',108,225],
   ['Aurora Char',5,28,'fly',112,160],['Obsidian Eel',5,25,'worm',100,270],
-  ['Crown Taimen',5,31,'minnow',126,24],['Sturgeon',6,29,'shad',210,105],
+  ['Crown Taimen',5,31,'minnow',126,24],['Sturgeon',6,29,'shad',178,105],
 ];

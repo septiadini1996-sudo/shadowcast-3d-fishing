@@ -29,13 +29,13 @@ export function drawHelp(ctx, state, buttons){
   panel(ctx, 212, 110, 600, 420, 0.92);
   text(ctx, 'HOW THE SHADOW WORKS', 512, 156, 30, '#ffd166', 'center');
   const lines = [
-    '1 · The sun moves every lake hour.',
+    '1 · The sun moves through 12 lake hours, 07:00-18:00.',
     '2 · A low sun throws a long lure shadow.',
     '3 · Fish strike the shadow tip, never the lure.',
-    '4 · Waiting deepens the tip but cools the price.',
-    '5 · Spots bend or cut the shadow; lures draw species.',
-    '6 · Right bait widens the hook window, then is eaten.',
-    '7 · Hook on the strike ring. Reel, ease, keep SAFE.',
+    '4 · Waiting deepens the tip but burns casting time.',
+    '5 · Spots and weather bend shadow, window and price.',
+    '6 · Right bait widens the window, then is eaten.',
+    '7 · Hook on the strike ring, judged in milliseconds.',
     '8 · Sell, hold for dusk, or release for the journal.',
   ];
   lines.forEach((line, i) => text(ctx, line, 262, 206 + i * 34, 18, '#f7efdd'));

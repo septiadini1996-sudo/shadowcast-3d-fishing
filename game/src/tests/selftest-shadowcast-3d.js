@@ -1,79 +1,120 @@
 import { SPECIES, MYTHIC } from '../data/catalogue-of-72-species.js';
-import { FORMS } from '../data/forms-288-from-72-species.js';
-import { LURES } from '../data/lures-48-silhouettes.js';
+import { FORMS, FORM_KINDS } from '../data/forms-288-from-72-species.js';
+import { LURES, LURE_SHAPES } from '../data/lures-48-silhouettes.js';
 import { SPOTS } from '../data/spots-24-shadow-water.js';
-import { LAKE_HOURS, WEATHER } from '../data/hours-12-and-weather-36.js';
+import { LAKE_HOURS, WEATHER, weatherAt } from '../data/hours-12-and-weather-36.js';
+import { BAITS, GEAR, gearTotals } from '../data/baits-gear-and-shop.js';
 import { createState, snapshotState } from '../core/game-state.js';
 import { shadowTip, shadowLength } from '../logic/shadow-length-from-sun.js';
-import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
-import { hookWindow, judgeHook, strikeRing, junkOnFailedCast } from '../logic/hook-window-and-rings.js';
+import { planMoves, forecastRows, expectedGold } from '../logic/plan-four-moves-with-ev.js';
+import { hookWindow, judgeHook, strikeRing, junkOnFailedCast, ringAtPhase,
+  hookOffsetMs, RING_PERIOD_MS } from '../logic/hook-window-and-rings.js';
 import { staminaFor, tensionZone, fightStep } from '../logic/fight-tension-and-stamina.js';
 import { priceCatch, settleCatch, sellHeldAtDusk } from '../logic/economy-sell-hold-release.js';
-import { applyAction } from '../logic/player-actions.js';
+import { applyAction, tickBite } from '../logic/player-actions.js';
 import { makeRng } from '../core/seeded-rng.js';
-import { SYSTEMS, runAllSystems } from '../systems/all-systems-registry.js';
-import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
-// Discriminating selftest: catalogue, shadow, PLAN, hook, fight, economy, determinism.
-const results = [];
-function check(name, ok){ results.push([name, Boolean(ok)]); }
-check('72 species', SPECIES.length === 72);
-check('288 forms', FORMS.length === 288);
-check('48 lures', LURES.length === 48);
-check('24 spots', SPOTS.length === 24);
-check('12 lake hours', LAKE_HOURS.length === 12);
-check('36 weather turns', WEATHER.length === 36);
-check('one six-star mythic', SPECIES.filter(s => s.rarity === 6).length === 1 && MYTHIC.name === 'Sturgeon');
-check('rarity stars 1 to 6', SPECIES.every(s => s.rarity >= 1 && s.rarity <= 6));
-const snap = snapshotState(1);
-const tip = shadowTip(snap.hour, snap.spot, snap.weather, snap.lure, snap.gearReach);
-check('cover cast 18 shadow 11 tip 29', tip.cast === 18 && tip.shadow === 11 && tip.tip === 29);
-check('shadow grows by evening', shadowLength(17, snap.spot, snap.weather) > shadowLength(12, snap.spot, snap.weather));
+import { SYSTEMS, runAllSystems, applySystem } from '../systems/all-systems-registry.js';
+const R = [], check = (n, ok) => R.push([n, Boolean(ok)]);
+check('catalogue', SPECIES.length === 72 && FORMS.length === 288 && LURES.length === 48
+  && SPOTS.length === 24 && LAKE_HOURS.length === 12 && WEATHER.length === 36);
+check('hours/mythic', LAKE_HOURS[0].hour === 7 && LAKE_HOURS[11].hour === 18
+  && MYTHIC.name === 'Sturgeon' && MYTHIC.price === 178
+  && SPECIES.filter(s => s.rarity === 6).length === 1);
+check('forms differ', ['price','stamina','window'].every(k =>
+  new Set(FORM_KINDS.map(f => f[k])).size === 4)
+  && new Set(FORM_KINDS.map(f => f.stripes + ':' + f.shine)).size === 4);
+check('lures/weather differ', new Set(LURES.map(l => l.flash)).size > 20
+  && new Set(LURE_SHAPES.map(s => s.reach + s.window + s.draws)).size === 4
+  && new Set(WEATHER.map(w => w.window)).size === 6
+  && new Set(WEATHER.map(w => w.price)).size === 6);
+const snap = snapshotState(1), bite = snapshotState(2), ledger = snapshotState(3);
+const tip = shadowTip(16, snap.spot, snap.weather, snap.lure, 0);
+check('tip/staging', tip.cast === 18 && tip.shadow === 11 && tip.tip === 29
+  && bite.caught === 2 && bite.dayGold === 18 && bite.hour === 15 && bite.ring === 3
+  && snap.caught === 2 && snap.dayGold === 18);
+check('ledger staging', ledger.caught === 3 && ledger.dayGold === 228
+  && ledger.purse === 440 && ledger.journal === 13
+  && ledger.log.reduce((a, r) => a + r.gold, 0) === 228);
+check('shadow/forecast', shadowLength(18, snap.spot, snap.weather) > tip.shadow
+  && forecastRows(snap).map(r => r.hour + ':' + r.shadow).join(',') === '16:11,17:16,18:22');
 const moves = planMoves(snap);
-check('plan has four moves', moves.length === 4);
-check('best move is cast now on cover', moves[0].key === 'cast' && moves[0].best);
-check('forecast shadows 11 16 22', forecastRows(snap).map(r => r.shadow).join(',') === '11,16,22');
-check('sturgeon strike ring 3', strikeRing(MYTHIC) === 3);
-const win = hookWindow(MYTHIC, FORM_KINDS[0], snap.lure, 'shad', snap.weather);
-check('matching bait widens window', win > hookWindow(MYTHIC, FORM_KINDS[0], snap.lure, 'worm', snap.weather));
-check('wrong ring fails hook', !judgeHook(1, MYTHIC, 0, win).ok);
-check('right ring hooks', judgeHook(3, MYTHIC, 0, win).ok);
-check('junk is sandal or weed +0', ['OLD SANDAL','LAKE WEED'].includes(junkOnFailedCast(makeRng(3)).name));
-check('mythic stamina 130', staminaFor(MYTHIC, FORM_KINDS[0]) === 130);
-check('stamina rises with rarity', staminaFor(MYTHIC, FORM_KINDS[0]) > staminaFor(SPECIES[0], FORM_KINDS[0]));
-check('tension zones', tensionZone(30) === 'SAFE' && tensionZone(70) === 'CAUTION' && tensionZone(95) === 'DANGER' && tensionZone(4) === 'DANGER');
+check('plan cast best, wait priced', moves.length === 4 && moves[0].key === 'cast'
+  && moves.find(m => m.key === 'wait').ev > 40
+  && moves.find(m => m.key === 'wait').ev < moves[0].ev);
+check('empty bait lowers EV', (() => { const b = snapshotState(1); b.baitStock.shad = 0;
+  return planMoves(b).find(m => m.key === 'cast').ev < moves[0].ev; })());
+const win = hookWindow(MYTHIC, FORM_KINDS[0], snap.lure, 'shad', snap.weather, tip.windowBonus);
+check('window440 bait matters', strikeRing(MYTHIC) === 3 && win === 440
+  && win > hookWindow(MYTHIC, FORM_KINDS[0], snap.lure, 'worm', snap.weather, tip.windowBonus)
+  && hookWindow(MYTHIC, FORM_KINDS[0], snap.lure, null, snap.weather, tip.windowBonus) < win);
+check('ring phase/offset', ringAtPhase(0) === 1 && ringAtPhase(RING_PERIOD_MS) === 2
+  && ringAtPhase(RING_PERIOD_MS * 2) === 3 && hookOffsetMs(2125, MYTHIC) === 0
+  && hookOffsetMs(1700, MYTHIC) === -425);
+check('judge/junk', !judgeHook(1, MYTHIC, 0, win).ok && !judgeHook(3, MYTHIC, 300, win).ok
+  && judgeHook(3, MYTHIC, 0, win).ok && junkOnFailedCast(makeRng(3)).gold === 0);
+check('stamina/zones', staminaFor(MYTHIC, FORM_KINDS[0]) === 130
+  && staminaFor(MYTHIC, FORM_KINDS[3]) > 130 && tensionZone(30) === 'SAFE'
+  && tensionZone(70) === 'CAUTION' && tensionZone(15) === 'CAUTION'
+  && tensionZone(95) === 'DANGER' && tensionZone(4) === 'DANGER');
 const rng = makeRng(99);
-let fight = { stamina:130, maxStamina:130, tension:30, distance:9.7 };
-fight = fightStep(fight, 'reel', rng);
-check('reel drains stamina climbs tension', fight.stamina < 130 && fight.tension > 30);
-const eased = fightStep(fight, 'ease', rng);
-check('ease relieves tension', eased.tension < fight.tension);
+let fight = fightStep({ stamina:130, tension:30, distance:9.7 }, 'reel', rng);
+check('reel/ease/gear calm', fight.stamina < 130 && fight.tension > 30
+  && fightStep(fight, 'ease', rng).tension < fight.tension
+  && fightStep({ stamina:130, tension:30, distance:9.7 }, 'reel', makeRng(7), -24).tension
+  < fightStep({ stamina:130, tension:30, distance:9.7 }, 'reel', makeRng(7), 0).tension);
 let guard = 0;
-while (!fight.done && !fight.snapped && guard++ < 60){
+while (!fight.done && !fight.snapped && guard++ < 60)
   fight = fightStep(fight, fight.tension > 68 ? 'ease' : 'reel', rng);
-}
-check('fight can be landed', fight.done && !fight.snapped);
-check('cover numbers sync', snap.caught === 3 && snap.dayGold === 228 && snap.log.reduce((a,r) => a + r.gold, 0) === 228);
-check('sturgeon priced 210', priceCatch(snap.pending, snap.hour, snap.spot) === 210);
-const sellState = snapshotState(1);
-settleCatch(sellState, 'sell');
-check('sell settles once', sellState.dayGold === 438 && sellState.pending === null);
-const holdState = snapshotState(1);
-settleCatch(holdState, 'hold');
-const heldGold = sellHeldAtDusk(holdState);
-check('hold sells at dusk once', heldGold > 210 && holdState.held.length === 0 && sellHeldAtDusk(holdState) === 0);
-const play = createState();
-applyAction(play, 'start');
-applyAction(play, 'cast');
-check('cast reaches bite with species', play.phase === 'bite' && Boolean(play.pending));
-play.ring = strikeRing(play.pending.species);
-applyAction(play, 'hook');
-check('hook reaches fight', play.phase === 'fight' && play.fight.stamina > 0);
-const seedA = makeRng(42), seedB = makeRng(42);
-check('seed replay identical', [seedA(),seedA(),seedA()].join() === [seedB(),seedB(),seedB()].join());
-check('120 one-task systems', SYSTEMS.length === 120);
-const ran = runAllSystems({ shadow:11, depth:26, window:300, ev:90, stamina:130, tension:30 });
-check('all systems apply cleanly', Number.isFinite(ran.shadow) && Number.isFinite(ran.ev));
-const failed = results.filter(([,ok]) => !ok);
-console.log('SELFTEST ' + (results.length - failed.length) + '/' + results.length + ' PASS');
+check('fight landed', fight.done && !fight.snapped);
+check('price210 weather/spot', priceCatch(snap.pending, 16, snap.spot, snap.weather) === 210
+  && priceCatch(snap.pending, 16, snap.spot, weatherAt(18)) !== 210
+  && priceCatch(snap.pending, 16, SPOTS[3], snap.weather) !== 210);
+const sell = snapshotState(1); settleCatch(sell, 'sell');
+const hold = snapshotState(1); settleCatch(hold, 'hold');
+check('sell/hold', sell.dayGold === 228 && sell.caught === 3 && !sell.pending
+  && sellHeldAtDusk(hold) > 210 && sellHeldAtDusk(hold) === 0);
+const play = createState(); applyAction(play, 'start'); applyAction(play, 'cast');
+check('cast eats bait/minutes', play.phase === 'bite' && play.baitStock.shad === 1
+  && play.minute === 20 && play.hookWindowMs > 0);
+play.ringPhaseMs = (strikeRing(play.pending.species) - 0.5) * RING_PERIOD_MS;
+tickBite(play, 0.001); applyAction(play, 'hook');
+check('timed hook', play.phase === 'fight'
+  && Math.abs(play.lastHookOffsetMs) <= play.hookWindowMs / 2);
+const late = createState(); applyAction(late, 'start'); applyAction(late, 'cast');
+late.ringPhaseMs = strikeRing(late.pending.species) === 1 ? RING_PERIOD_MS : 0;
+applyAction(late, 'hook');
+const bare = createState(); bare.baitStock.shad = 0;
+applyAction(bare, 'start'); applyAction(bare, 'cast');
+check('wrong ring/bare', late.phase === 'plan' && late.junk.gold === 0
+  && bare.phase === 'bite' && bare.pending.baitUsed === null);
+const shop = createState(); applyAction(shop, 'buy:rod-carbon');
+check('gear owned/totals', shop.gearReach === 2 && shop.gearTension === -6 && shop.purse === 92);
+applyAction(shop, 'buy:rod-carbon');
+check('no rebuy', shop.purse === 92 && shop.shopNote.includes('already owned'));
+shop.purse = 500; applyAction(shop, 'buy:rod-longshadow');
+check('rod replaces', shop.gearReach === 4 && shop.gearTension === -12
+  && gearTotals(['rod-willow','line-braid','reel-brass']).tension === -18 && GEAR.length === 6);
+const baitShop = createState(); applyAction(baitShop, 'buy-bait:shad');
+check('bait rebought', baitShop.baitStock.shad === 3
+  && baitShop.purse === 212 - BAITS[4].price);
+const waiter = createState(); waiter.hour = 17; applyAction(waiter, 'wait');
+const at18 = waiter.hour === 18; applyAction(waiter, 'wait');
+check('wait bounds', at18 && waiter.hour === 18 && waiter.phase === 'ledger');
+const a = makeRng(42), b = makeRng(42);
+check('seed replay', [a(),a(),a()].join() === [b(),b(),b()].join());
+check('120 systems consumers', SYSTEMS.length === 120
+  && new Set(SYSTEMS.map(s => s.category)).size === 8
+  && SYSTEMS.every(s => s.consumer && s.rule.id));
+const ctx = { shadow:11, depth:26, window:300, ev:90, tension:30, stamina:130, hoursLeft:3 };
+check('every system applies', SYSTEMS.every(s => {
+  const out = applySystem(s.rule.id, ctx);
+  return JSON.stringify(out) !== JSON.stringify(ctx) && out.consumer === s.consumer;
+}) && Number.isFinite(runAllSystems(ctx).ev));
+check('spot/EV wiring', shadowTip(16, SPOTS.find(s => s.id === 'willow-bend'),
+  snap.weather, snap.lure, 0).windowBonus > tip.windowBonus
+  && expectedGold(tip, 16, snap.spot, weatherAt(18), 'shad')
+  !== expectedGold(tip, 16, snap.spot, snap.weather, 'shad'));
+const failed = R.filter(([, ok]) => !ok);
+console.log('SELFTEST ' + (R.length - failed.length) + '/' + R.length + ' PASS');
 for (const [name] of failed) console.log('FAIL ' + name);
 if (failed.length) process.exit(1);

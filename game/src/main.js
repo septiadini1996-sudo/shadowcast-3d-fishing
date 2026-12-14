@@ -71,4 +71,5 @@ function frame(now){
 }
 render();
 requestAnimationFrame(frame);
-window.__shadowcast = { state, act, systems: SYSTEMS.length };
+window.__shadowcast = { state, act, systems:SYSTEMS.length,
+  consumers:[...new Set(SYSTEMS.map(s => s.consumer))] };
