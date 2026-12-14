@@ -6,15 +6,11 @@ import { speciesByName } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
 import { BAITS, GEAR } from '../data/baits-gear-and-shop.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-export function drawLedger(ctx, state, buttons){
-  drawLake(ctx, state, 'calm');
-  ctx.save(); ctx.fillStyle = 'rgba(16,20,34,0.45)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();
-  drawTopBar(ctx, state, buttons);
-  ctx.save();
-  ctx.fillStyle = '#f6ecd7';
-  ctx.beginPath(); ctx.roundRect(44, 92, 936, 500, 20); ctx.fill();
-  ctx.strokeStyle = '#8a6a42'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.restore();
+export function drawLedger(ctx,state,buttons){drawLake(ctx,state,'calm');
+ ctx.save();ctx.fillStyle='rgba(16,20,34,0.45)';ctx.fillRect(0,0,1024,640);ctx.restore();
+ drawTopBar(ctx,state,buttons);ctx.save();ctx.fillStyle='#f6ecd7';
+ ctx.beginPath();ctx.roundRect(44,92,936,500,20);ctx.fill();
+ ctx.strokeStyle='#8a6a42';ctx.lineWidth=3;ctx.stroke();ctx.restore();
   text(ctx, 'Day ' + state.day + ' on Shadow Lake - the ledger', 76, 130, 34, '#2c2119');
   text(ctx, 'The buyer weighs the creel. The shadow did the hunting.', 76, 162, 17, '#6d5638');
   text(ctx, 'CAUGHT TODAY (' + state.caught + ')', 76, 200, 17, '#8a4a30');
@@ -73,4 +69,6 @@ export function drawLedger(ctx, state, buttons){
   ctx.beginPath(); ctx.roundRect(next.x, next.y, next.w, next.h, 13); ctx.fill(); ctx.restore();
   text(ctx, 'NEXT DAY 07:00 (Enter)', next.x + next.w / 2, next.y + 22, 17, '#ffffff', 'center');
   text(ctx, 'SELL · HOLD FOR DUSK · RELEASE = journal honour', 76, 548, 16, '#6d5638');
+  text(ctx, 'lures: Dart fast · Frog hop · Moth flutter · Shad swim',
+    76, 574, 13.5, '#8a4a30');
 }

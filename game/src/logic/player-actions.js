@@ -11,16 +11,10 @@ import { LURES } from '../data/lures-48-silhouettes.js';
 import { weatherAt, FIRST_HOUR, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { gearById, gearTotals, baitByKey } from '../data/baits-gear-and-shop.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-function advanceMinutes(state, minutes){
-  state.minute += minutes;
-  while (state.minute >= 60){ state.minute -= 60; state.hour += 1; }
-  if (state.hour > LAST_HOUR){
-    state.hour = LAST_HOUR; state.minute = 59; state.phase = 'ledger';
-    state.message = 'Last light. The ledger closes the day.';
-    return false;
-  }
-  return true;
-}
+function advanceMinutes(state,minutes){state.minute+=minutes;
+ while(state.minute>=60){state.minute-=60;state.hour+=1;}
+ if(state.hour>LAST_HOUR){state.hour=LAST_HOUR;state.minute=59;state.phase='ledger';
+  state.message='Last light. The ledger closes the day.';return false;}return true;}
 export function applyAction(state, action){
   const rng = makeRng(state.seed + state.caught * 97 + state.hour * 13
     + state.log.length + state.casts * 31);
@@ -29,21 +23,11 @@ export function applyAction(state, action){
   if (simple[action]){ state.phase = simple[action]; return action === 'start' ? 'cast' : null; }
   if (action === 'codex-next'){ state.codexPage = (state.codexPage + 1) % 4; return null; }
   if (action === 'codex-prev'){ state.codexPage = (state.codexPage + 3) % 4; return null; }
-  if (action.startsWith('bait:')){
-    state.bait = action.slice(5);
-    state.message = baitByKey(state.bait).label + ' on the hook, '
-      + (state.baitStock[state.bait] || 0) + ' in the tin.';
-    return null;
-  }
-  if (action === 'wait'){
-    if (state.hour >= LAST_HOUR){
-      state.message = 'No lake hours left today.'; state.phase = 'ledger'; return null;
-    }
-    state.hour += 1; state.minute = 0;
-    state.weather = weatherAt(state.hour * 3 + state.day);
-    state.phase = 'plan'; state.message = 'The shadow grows longer.';
-    return null;
-  }
+  if(action.startsWith('bait:')){state.bait=action.slice(5);
+   state.message=baitByKey(state.bait).label+' on the hook, '+(state.baitStock[state.bait]||0)+' in the tin.';return null;}
+  if(action==='wait'){if(state.hour>=LAST_HOUR){state.message='No lake hours left today.';state.phase='ledger';return null;}
+   state.hour+=1;state.minute=0;state.weather=weatherAt(state.hour*3+state.day);
+   state.phase='plan';state.message='The shadow grows longer.';return null;}
   if (action === 'move' || action === 'swap'){
     const rule = ruleById(action === 'move' ? 'dec-move' : 'dec-swap');
     if (action === 'move'){
@@ -114,20 +98,12 @@ export function applyAction(state, action){
     }
     return null;
   }
-  if (action === 'sell' || action === 'hold' || action === 'release'){
-    settleCatch(state, action); state.fight = null; state.phase = 'ledger';
-    return 'coin';
-  }
-  if (action.startsWith('buy-bait:')){
-    const bait = baitByKey(action.slice(9));
-    if (state.purse < bait.price){
-      state.shopNote = 'Not enough gold for ' + bait.label + '.'; return null;
-    }
-    state.purse -= bait.price;
-    state.baitStock[bait.key] = (state.baitStock[bait.key] || 0) + 1;
-    state.shopNote = 'Bought ' + bait.label + ' x1 (' + state.baitStock[bait.key] + ' in tin).';
-    return 'coin';
-  }
+  if(action==='sell'||action==='hold'||action==='release'){
+   settleCatch(state,action);state.fight=null;state.phase='ledger';return 'coin';}
+  if(action.startsWith('buy-bait:')){const bait=baitByKey(action.slice(9));
+   if(state.purse<bait.price){state.shopNote='Not enough gold for '+bait.label+'.';return null;}
+   state.purse-=bait.price;state.baitStock[bait.key]=(state.baitStock[bait.key]||0)+1;
+   state.shopNote='Bought '+bait.label+' x1 ('+state.baitStock[bait.key]+' in tin).';return 'coin';}
   if (action.startsWith('buy:')){
     const item = gearById(action.slice(4));
     if (state.ownedGear.includes(item.id)){
@@ -143,14 +119,9 @@ export function applyAction(state, action){
       + totals.reach + ', tension ' + totals.tension + ').';
     return 'coin';
   }
-  if (action === 'next-day'){
-    sellHeldAtDusk(state);
-    state.day += 1; state.hour = FIRST_HOUR; state.minute = 0;
-    state.caught = 0; state.dayGold = 0; state.log = []; state.casts = 0;
-    state.weather = weatherAt(state.day * 7); state.phase = 'plan';
-    state.message = 'Day ' + state.day + '. Bait and gear carried over.';
-    return null;
-  }
+  if(action==='next-day'){sellHeldAtDusk(state);state.day+=1;state.hour=FIRST_HOUR;state.minute=0;
+   state.caught=0;state.dayGold=0;state.log=[];state.casts=0;state.weather=weatherAt(state.day*7);
+   state.phase='plan';state.message='Day '+state.day+'. Bait and gear carried over.';return null;}
   return null;
 }
 export function tickBite(state, dt){

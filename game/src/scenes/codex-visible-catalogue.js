@@ -6,21 +6,21 @@ import { SPECIES } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
 import { LURES, LURE_SHAPES } from '../data/lures-48-silhouettes.js';
 import { drawLure } from '../world3d/shadow-strike-on-water.js';
-export function drawCodex(ctx, state, buttons){
-  drawLake(ctx, state, 'calm');
-  ctx.save(); ctx.fillStyle = 'rgba(14,18,32,0.52)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();
-  drawTopBar(ctx, state, buttons);
-  ctx.save();
-  ctx.fillStyle = '#f6ecd7';
-  ctx.beginPath(); ctx.roundRect(36, 86, 952, 522, 20); ctx.fill();
-  ctx.strokeStyle = '#8a6a42'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.restore();
+export function drawCodex(ctx,state,buttons){drawLake(ctx,state,'calm');
+ ctx.save();ctx.fillStyle='rgba(14,18,32,0.52)';ctx.fillRect(0,0,1024,640);ctx.restore();
+ drawTopBar(ctx,state,buttons);ctx.save();ctx.fillStyle='#f6ecd7';
+ ctx.beginPath();ctx.roundRect(36,86,952,522,20);ctx.fill();
+ ctx.strokeStyle='#8a6a42';ctx.lineWidth=3;ctx.stroke();ctx.restore();
   text(ctx, 'SHADOW CODEX', 68, 118, 32, '#2c2119');
   text(ctx, '72 species · 288 forms · 48 lures · 24 spots · 12 lake hours 07-18 · 36 weather',
     68, 146, 16.5, '#8a4a30');
-  text(ctx, 'forms: ' + FORM_KINDS.map(f => f.label + '/' + f.pattern + ' x'
-    + f.price.toFixed(2) + '/' + f.window + 'ms').join(' · ')
-    + ' · stamina x1.0-x1.6', 68, 168, 13.5, '#6d5638');
+  FORM_KINDS.forEach((f, i) => {
+    const x = 68 + i * 226;
+    ctx.save(); ctx.fillStyle = f.eye; ctx.beginPath();
+    ctx.arc(x + 7, 163, 7, 0, 7); ctx.fill(); ctx.restore();
+    text(ctx, f.label + '/' + f.pattern + ' x' + f.price.toFixed(2)
+      + ' ' + f.window + 'ms s' + f.stamina, x + 20, 168, 12.5, '#6d5638');
+  });
   const page = SPECIES.slice(state.codexPage * 18, state.codexPage * 18 + 18);
   page.forEach((species, i) => {
     const col = i % 3, row = Math.floor(i / 3);
@@ -52,7 +52,9 @@ export function drawCodex(ctx, state, buttons){
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.restore();
     text(ctx, label, b.x + b.w / 2, b.y + 18, 15, '#ffffff', 'center');
   }
-  text(ctx, 'page ' + (state.codexPage + 1) + ' / 4 · ' + state.weather.name
-    + ' light ' + state.weather.light + ' gust ' + state.weather.gust,
-    512, 584, 14.5, '#6d5638', 'center');
+  text(ctx, 'page ' + (state.codexPage + 1) + ' / 4 · weather ' + state.weather.name
+    + ' light ' + state.weather.light + ' gust ' + state.weather.gust
+    + ' rain ' + state.weather.rain + ' mist ' + state.weather.mist
+    + ' price x' + state.weather.price,
+    512, 584, 13.5, '#6d5638', 'center');
 }

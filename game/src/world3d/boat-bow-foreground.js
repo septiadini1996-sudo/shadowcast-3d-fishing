@@ -37,19 +37,9 @@ export function drawBoatBow(ctx, time){
  screenPoly(ctx,[[296,580+bob],[600,558+bob+roll],[626,594+bob],[322,618+bob]],'#8a5a34');
  ctx.restore(); drawCreel(ctx,100,538+bob);
 }
-function drawCreel(ctx, x, y){
- ctx.save();
- ctx.fillStyle='#a87c42'; ctx.beginPath(); ctx.roundRect(x,y,118,78,12); ctx.fill();
- ctx.strokeStyle='#5a3a18bf'; ctx.lineWidth=3;
- for(let i=1;i<4;i++){
-  ctx.beginPath(); ctx.moveTo(x,y+i*20); ctx.lineTo(x+118,y+i*20); ctx.stroke();
- }
- for(let i=1;i<5;i++){
-  ctx.beginPath(); ctx.moveTo(x+i*24,y); ctx.lineTo(x+i*24,y+78); ctx.stroke();
- }
- ctx.fillStyle='#5d3d1e'; ctx.beginPath();
- ctx.roundRect(x+6,y-14,106,22,10); ctx.fill();
- ctx.fillStyle='#a87c42'; ctx.beginPath();
- ctx.roundRect(x+6,y-14,106,9,5); ctx.fill();
- ctx.restore();
-}
+function drawCreel(ctx,x,y){ctx.save();ctx.fillStyle='#a87c42';
+ ctx.beginPath();ctx.roundRect(x,y,118,78,12);ctx.fill();ctx.strokeStyle='#5a3a18bf';ctx.lineWidth=3;
+ for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(x,y+i*20);ctx.lineTo(x+118,y+i*20);ctx.stroke();}
+ for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x+i*24,y);ctx.lineTo(x+i*24,y+78);ctx.stroke();}
+ ctx.fillStyle='#5d3d1e';ctx.beginPath();ctx.roundRect(x+6,y-14,106,22,10);ctx.fill();
+ ctx.fillStyle='#a87c42';ctx.beginPath();ctx.roundRect(x+6,y-14,106,9,5);ctx.fill();ctx.restore();}

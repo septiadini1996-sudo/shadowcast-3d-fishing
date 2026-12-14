@@ -31,25 +31,25 @@ export function drawLake(ctx, state, moment){
   const leapAge=fightAge%2.8, leap=Math.sin(Math.min(leapAge/1.15,1)*Math.PI);
   const energy=waterEnergy(leapAge);
   const fishX=tipPx.x+26+Math.sin(state.time*0.9)*7;
-  const fishY=tipPx.y-38-leap*58+Math.sin(state.time*2.1)*3;
-  drawFishShadow(ctx,fishX-6,tipPx.y+12,96);
-  ctx.save(); ctx.globalAlpha=0.34;
-  drawFish(ctx,fishX+14,tipPx.y+30,88,state.pending.species,
+  const fishY=tipPx.y-34-leap*52+Math.sin(state.time*2.1)*3;
+  drawFishShadow(ctx,fishX-6,tipPx.y+12,88);
+  ctx.save(); ctx.globalAlpha=0.30;
+  drawFish(ctx,fishX+14,tipPx.y+30,82,state.pending.species,
    0.1,state.time+1.4,state.pending.form);
   ctx.restore();
   const reflect=ruleById('world-fish').reflect;
   for(let slice=0;slice<6;slice++){
-   ctx.save(); ctx.globalAlpha=reflect*0.8-slice*0.04;
+   ctx.save(); ctx.globalAlpha=reflect*0.72-slice*0.035;
    ctx.beginPath(); ctx.rect(fishX-180,tipPx.y+14+slice*10,360,10); ctx.clip();
    ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)
     *(1.2+slice*1.1+energy*(3+slice*2.4)),tipPx.y+16);
    ctx.scale(1,-0.32); ctx.translate(-fishX,-(tipPx.y+16));
-   drawFish(ctx,fishX,tipPx.y+16+(tipPx.y-fishY)*0.32,94,
+   drawFish(ctx,fishX,tipPx.y+16+(tipPx.y-fishY)*0.32,88,
     state.pending.species,0.16,state.time,state.pending.form);
    ctx.restore();
   }
   drawWaterEvent(ctx,tipPx.x+2,tipPx.y+6,48,leapAge,1);
-  const mouth=drawFish(ctx,fishX,fishY,94,state.pending.species,
+  const mouth=drawFish(ctx,fishX,fishY,88,state.pending.species,
    -0.34+leap*0.3,state.time,state.pending.form);
   target={x:mouth.mouthX,y:mouth.mouthY};
   drawWaterEvent(ctx,fishX-118,tipPx.y+12,30,leapAge+0.18,0.62);
@@ -72,19 +72,13 @@ export function drawLake(ctx, state, moment){
  if(!state.webgl) grade(ctx,state.hour,state.weather);
  return {tip,tipPx,lurePx};
 }
-function grade(ctx, hour, weather){
- const mood=ruleById('world-golden'), light=weather?.light??0.82;
- ctx.save();
- if(hour>=15){
-  const wash=ctx.createLinearGradient(1024,0,0,640);
+function grade(ctx,hour,weather){const mood=ruleById('world-golden'),light=weather?.light??0.82;
+ ctx.save();if(hour>=15){const wash=ctx.createLinearGradient(1024,0,0,640);
   wash.addColorStop(0,`rgba(255,176,102,${mood.wash*light+(hour-15)*0.025})`);
-  wash.addColorStop(0.55,'#ffb06600'); wash.addColorStop(1,'#18204014');
-  ctx.fillStyle=wash; ctx.fillRect(0,0,1024,640);
- }
- if(light<0.75){ ctx.fillStyle=`rgba(42,54,78,${(0.75-light)*0.32})`;
-  ctx.fillRect(0,0,1024,640); }
- ctx.restore();
-}
+  wash.addColorStop(.55,'#ffb06600');wash.addColorStop(1,'#18204014');
+  ctx.fillStyle=wash;ctx.fillRect(0,0,1024,640);}
+ if(light<.75){ctx.fillStyle=`rgba(42,54,78,${(.75-light)*.32})`;ctx.fillRect(0,0,1024,640);}
+ ctx.restore();}
 function drawForegroundReeds(ctx, time, weather){
  const reeds=ruleById('feel-reeds'), gust=weather?.gust||0;
  ctx.save(); ctx.lineCap='round';

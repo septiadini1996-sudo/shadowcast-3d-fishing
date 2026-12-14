@@ -2,22 +2,17 @@ import { makeRng } from '../core/seeded-rng.js';
 import { screenPoly } from './polygon-painter-depth.js';
 import { ruleById } from '../systems/all-systems-registry.js';
 export function sunScreenX(hour){ return 120 + (hour - 7) * 62; }
-export function drawSky(ctx, hour, weather){
-  const dusk = Math.max(0, (hour - 13) / 5), light = weather?.light ?? .82;
-  const sunX = sunScreenX(hour);
-  const sunY = 232 - Math.sin((hour - 7) / 11 * Math.PI) * 122;
-  const sky = ctx.createLinearGradient(0, 0, 0, 302);
-  const stops = dusk > .4
-    ? [[0, '#3d3a63'], [.34, '#76597c'], [.62, '#b97872'], [1, '#f9cf92']]
-    : [[0, '#5f9fc4'], [.42, '#a9cbc0'], [.76, '#ecd3a0'], [1, '#f8cd8f']];
-  for (const [at, color] of stops) sky.addColorStop(at, color);
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, 1024, 302);
-  drawClouds(ctx, dusk, sunX, weather);
-  ctx.save(); ctx.globalAlpha = .35 + light * .65;
-  for (const [r, color] of [[27, '#ffe2a08c'], [19, '#fff3c4'], [12, '#fffffaf2']]){
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sunX, sunY, r, 0, 7); ctx.fill();
-  }
-  ctx.restore();
+export function drawSky(ctx,hour,weather){
+ const dusk=Math.max(0,(hour-13)/5),light=weather?.light??.82,sunX=sunScreenX(hour);
+ const sunY=232-Math.sin((hour-7)/11*Math.PI)*122,sky=ctx.createLinearGradient(0,0,0,302);
+ const stops=dusk>.4?[[0,'#3d3a63'],[.34,'#76597c'],[.62,'#b97872'],[1,'#f9cf92']]
+  :[[0,'#5f9fc4'],[.42,'#a9cbc0'],[.76,'#ecd3a0'],[1,'#f8cd8f']];
+ for(const [at,color] of stops)sky.addColorStop(at,color);
+ ctx.fillStyle=sky;ctx.fillRect(0,0,1024,302);drawClouds(ctx,dusk,sunX,weather);
+ ctx.save();ctx.globalAlpha=.35+light*.65;
+ for(const [r,color] of [[27,'#ffe2a08c'],[19,'#fff3c4'],[12,'#fffffaf2']]){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(sunX,sunY,r,0,7);ctx.fill();}
+ ctx.restore();
   drawRidge(ctx, 280, 72, dusk > .4 ? '#4d4a63e6' : '#52707ae6', 97);
   const haze = ctx.createLinearGradient(0, 210, 0, 302);
   haze.addColorStop(0, 'rgba(248,205,143,0)');

@@ -38,26 +38,19 @@ export function drawRodAndLine(ctx, target, tension, time){
  }
  ctx.restore(); return tip;
 }
-function drawReel(ctx, x, y, time){
- ctx.save();
- ctx.fillStyle='#18100a59'; ctx.beginPath();
- ctx.ellipse(x+6,y+40,42,10,0,0,7); ctx.fill();
- ctx.fillStyle='#26303c'; ctx.beginPath(); ctx.arc(x,y,37,0,7); ctx.fill();
+function drawReel(ctx,x,y,time){ctx.save();
+ ctx.fillStyle='#18100a59';ctx.beginPath();ctx.ellipse(x+6,y+40,42,10,0,0,7);ctx.fill();
+ ctx.fillStyle='#26303c';ctx.beginPath();ctx.arc(x,y,37,0,7);ctx.fill();
  const spool=ctx.createRadialGradient(x-10,y-12,4,x,y,34);
- spool.addColorStop(0,'#e8cf96'); spool.addColorStop(0.55,'#c9a86a');
- spool.addColorStop(1,'#8a6c3c');
- ctx.fillStyle=spool; ctx.beginPath(); ctx.arc(x,y,28,0,7); ctx.fill();
- ctx.fillStyle='#26303c'; ctx.beginPath(); ctx.arc(x,y,9,0,7); ctx.fill();
- const a=time*ruleById('feel-crank').speed;
- ctx.strokeStyle='#26303c'; ctx.lineWidth=7; ctx.lineCap='round';
- ctx.beginPath(); ctx.moveTo(x,y);
- ctx.lineTo(x+Math.cos(a)*46,y+Math.sin(a)*46); ctx.stroke();
- const kx=x+Math.cos(a)*52, ky=y+Math.sin(a)*52;
+ spool.addColorStop(0,'#e8cf96');spool.addColorStop(.55,'#c9a86a');spool.addColorStop(1,'#8a6c3c');
+ ctx.fillStyle=spool;ctx.beginPath();ctx.arc(x,y,28,0,7);ctx.fill();
+ ctx.fillStyle='#26303c';ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();
+ const a=time*ruleById('feel-crank').speed,kx=x+Math.cos(a)*52,ky=y+Math.sin(a)*52;
+ ctx.strokeStyle='#26303c';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*46,y+Math.sin(a)*46);ctx.stroke();
  const knob=ctx.createRadialGradient(kx-3,ky-3,2,kx,ky,12);
- knob.addColorStop(0,'#c47a48'); knob.addColorStop(1,'#7c4526');
- ctx.fillStyle=knob; ctx.beginPath(); ctx.arc(kx,ky,11,0,7); ctx.fill();
- ctx.restore();
-}
+ knob.addColorStop(0,'#c47a48');knob.addColorStop(1,'#7c4526');
+ ctx.fillStyle=knob;ctx.beginPath();ctx.arc(kx,ky,11,0,7);ctx.fill();ctx.restore();}
 function drawGlovedHand(ctx, low, high){
  const dx=high.x-low.x, dy=high.y-low.y;
  const len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len, px=-uy, py=ux;

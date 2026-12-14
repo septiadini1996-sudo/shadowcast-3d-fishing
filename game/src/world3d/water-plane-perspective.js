@@ -1,22 +1,16 @@
 import { makeRng } from '../core/seeded-rng.js';
 import { ruleById } from '../systems/all-systems-registry.js';
 import { sunScreenX } from './sky-sun-and-mountains.js';
-export function drawWater(ctx, cam, hour, time, weather){
-  const top = cam.horizon + 14, light = weather?.light ?? .82;
-  const gust = weather?.gust ?? .08, lean = weather?.lean || 0;
-  const sunX = sunScreenX(hour), rowY = z => top + cam.y * cam.focal / z;
-  ctx.save();
-  const sheet = ctx.createLinearGradient(0, top, 0, 640);
-  sheet.addColorStop(0, hour > 14 ? '#e8bd8e' : '#bcd8d2');
-  sheet.addColorStop(.35, '#6f9296'); sheet.addColorStop(1, '#123a4c');
-  ctx.fillStyle = sheet; ctx.fillRect(0, top, 1024, 640 - top);
-  const road = ctx.createLinearGradient(0, top, 0, 640);
-  road.addColorStop(0, `rgba(255,224,170,${.44 * light})`);
-  road.addColorStop(1, 'rgba(255,200,132,0)');
-  ctx.fillStyle = road; ctx.beginPath();
-  ctx.moveTo(sunX - 36, top); ctx.lineTo(sunX + 36, top);
-  ctx.lineTo(sunX + lean * 44 + 220, 640);
-  ctx.lineTo(sunX + lean * 44 - 220, 640); ctx.closePath(); ctx.fill();
+export function drawWater(ctx,cam,hour,time,weather){
+ const top=cam.horizon+14,light=weather?.light??.82,gust=weather?.gust??.08,lean=weather?.lean||0;
+ const sunX=sunScreenX(hour),rowY=z=>top+cam.y*cam.focal/z;ctx.save();
+ const sheet=ctx.createLinearGradient(0,top,0,640);
+ sheet.addColorStop(0,hour>14?'#e8bd8e':'#bcd8d2');sheet.addColorStop(.35,'#6f9296');sheet.addColorStop(1,'#123a4c');
+ ctx.fillStyle=sheet;ctx.fillRect(0,top,1024,640-top);
+ const road=ctx.createLinearGradient(0,top,0,640);
+ road.addColorStop(0,`rgba(255,224,170,${.44*light})`);road.addColorStop(1,'rgba(255,200,132,0)');
+ ctx.fillStyle=road;ctx.beginPath();ctx.moveTo(sunX-36,top);ctx.lineTo(sunX+36,top);
+ ctx.lineTo(sunX+lean*44+220,640);ctx.lineTo(sunX+lean*44-220,640);ctx.closePath();ctx.fill();
   const rng = makeRng(24680); ctx.lineCap = 'round';
   for (let row = 0; row < 48; row++){
     const z = 3.4 + Math.pow(row / 47, 1.55) * 58;

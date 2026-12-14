@@ -17,11 +17,8 @@ import { SYSTEMS, runAllSystems, applySystem } from '../systems/all-systems-regi
 import { WEBGL_LAKE, chooseLakeRenderer } from '../world3d/webgl-lake-renderer.js';
 import { waterEnergy } from '../world3d/fish-mesh-leaping.js';
 const R=[], check=(n,ok)=>R.push([n,Boolean(ok)]), uniq=a=>new Set(a).size;
-check('catalogue',SPECIES.length===72&&FORMS.length===288&&LURES.length===48
-  &&SPOTS.length===24&&LAKE_HOURS.length===12&&WEATHER.length===36);
-check('hours/mythic',LAKE_HOURS[0].hour===7&&LAKE_HOURS[11].hour===18
-  &&MYTHIC.name==='Sturgeon'&&MYTHIC.price===178
-  &&SPECIES.filter(s=>s.rarity===6).length===1);
+check('catalogue',SPECIES.length===72&&FORMS.length===288&&LURES.length===48&&SPOTS.length===24&&LAKE_HOURS.length===12&&WEATHER.length===36);
+check('hours/mythic',LAKE_HOURS[0].hour===7&&LAKE_HOURS[11].hour===18&&MYTHIC.name==='Sturgeon'&&MYTHIC.price===178&&SPECIES.filter(s=>s.rarity===6).length===1);
 check('forms differ',['price','stamina','window'].every(k=>uniq(FORM_KINDS.map(f=>f[k]))===4)
   &&uniq(FORM_KINDS.map(f=>f.stripes+':'+f.shine))===4
   &&uniq(FORM_KINDS.map(f=>f.pattern+f.eye))===4);
@@ -41,10 +38,8 @@ const tip=shadowTip(16,snap.spot,snap.weather,snap.lure,0);
 check('tip/staging',tip.cast===18&&tip.shadow===11&&tip.tip===29
   &&bite.caught===2&&bite.dayGold===18&&bite.hour===15&&bite.ring===3
   &&snap.caught===2&&snap.dayGold===18);
-check('ledger staging',ledger.caught===3&&ledger.dayGold===228&&ledger.purse===440
-  &&ledger.journal===13&&ledger.log.reduce((a,r)=>a+r.gold,0)===228);
-check('shadow/forecast',shadowLength(18,snap.spot,snap.weather)>tip.shadow
-  &&forecastRows(snap).map(r=>r.hour+':'+r.shadow).join(',')==='16:11,17:16,18:22');
+check('ledger staging',ledger.caught===3&&ledger.dayGold===228&&ledger.purse===440&&ledger.journal===13&&ledger.log.reduce((a,r)=>a+r.gold,0)===228);
+check('shadow/forecast',shadowLength(18,snap.spot,snap.weather)>tip.shadow&&forecastRows(snap).map(r=>r.hour+':'+r.shadow).join(',')==='16:11,17:16,18:22');
 const moves=planMoves(snap);
 check('plan cast best',moves.length===4&&moves[0].key==='cast'
   &&moves.find(m=>m.key==='wait').ev>40&&moves.find(m=>m.key==='wait').ev<moves[0].ev);
@@ -138,6 +133,11 @@ check('webgl water/fallback',WEBGL_LAKE.features.length===9
   &&!chooseLakeRenderer(true,true));
 check('water settles',waterEnergy(0)>waterEnergy(0.6)
   &&waterEnergy(0.6)>waterEnergy(2)&&snap.castAt<snap.hookAt);
+check('visible systems rich',applySystem('world-fish',ctx).wet>0
+  &&applySystem('world-pines',ctx).pineLayers===4
+  &&applySystem('feel-splash',ctx).wake>0
+  &&applySystem('feel-glitter',ctx).sunRoad>0
+  &&uniq(FORM_KINDS.map(f=>f.eye+f.pattern+f.bulk))===4);
 const failed=R.filter(([,ok])=>!ok);
 console.log('SELFTEST '+(R.length-failed.length)+'/'+R.length+' PASS');
 for(const [name] of failed)console.log('FAIL '+name);

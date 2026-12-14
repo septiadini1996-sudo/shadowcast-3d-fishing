@@ -18,28 +18,15 @@ const shot = Number(params.get('shot') || 0);
 const state = shot >= 1 && shot <= 4 ? snapshotState(shot) : createState();
 if (shot) state.time = 2.35;
 let buttons = [];
-function render(){
-  buttons = [];
-  const moment = state.phase === 'bite' || state.phase === 'help' ? 'bite'
-    : state.phase === 'fight' || state.phase === 'caught'
-      || state.phase === 'menu' ? 'fight' : 'calm';
-  state.webgl = lakeRenderer.draw(state, moment);
-  ctx.clearRect(0, 0, 1024, 640);
-  if (state.phase === 'menu') drawMenu(ctx, state, buttons);
-  else if (state.phase === 'help') drawHelp(ctx, state, buttons);
-  else if (state.phase === 'codex') drawCodex(ctx, state, buttons);
-  else if (state.phase === 'ledger') drawLedger(ctx, state, buttons);
-  else if (state.phase === 'bite') drawBite(ctx, state, buttons);
-  else if (state.phase === 'caught') drawCaught(ctx, state, buttons);
-  else if (state.phase === 'fight') drawCover(ctx, state, buttons);
-  else drawPlan(ctx, state, buttons);
-}
-function act(action){
-  ensureAudio(state);
-  const sound = applyAction(state, action);
-  if (sound) cue(sound, state);
-  render();
-}
+function render(){buttons=[];
+ const moment=state.phase==='bite'||state.phase==='help'?'bite'
+  :state.phase==='fight'||state.phase==='caught'||state.phase==='menu'?'fight':'calm';
+ state.webgl=lakeRenderer.draw(state,moment);ctx.clearRect(0,0,1024,640);
+ const draw={menu:drawMenu,help:drawHelp,codex:drawCodex,ledger:drawLedger,
+  bite:drawBite,caught:drawCaught,fight:drawCover}[state.phase]||drawPlan;
+ draw(ctx,state,buttons);}
+function act(action){ensureAudio(state);const sound=applyAction(state,action);
+ if(sound)cue(sound,state);render();}
 canvas.addEventListener('pointerdown', event => {
   const rect = canvas.getBoundingClientRect();
   const x = (event.clientX - rect.left) * 1024 / rect.width;
@@ -65,21 +52,10 @@ window.addEventListener('keydown', event => {
   if (key === 'enter' && state.phase === 'ledger') act('next-day');
   if (key === 'escape') act('menu');
 });
-let last = performance.now();
-function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (!shot){
-    state.time += dt;
-    tickBite(state, dt);
-    render();
-  }
-  requestAnimationFrame(frame);
-}
-window.addEventListener('resize', () => {
-  lakeRenderer.resize();
-  render();
-});
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+ if(!shot){state.time+=dt;tickBite(state,dt);render();}requestAnimationFrame(frame);}
+window.addEventListener('resize',()=>{lakeRenderer.resize();render();});
 render();
 requestAnimationFrame(frame);
 window.__shadowcast = { state, act, systems:SYSTEMS.length,

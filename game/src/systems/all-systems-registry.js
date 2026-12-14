@@ -6,7 +6,6 @@ import { DECISION_SYSTEMS } from './decision/decision-systems-registry.js';
 import { ECONOMY_SYSTEMS } from './economy/economy-systems-registry.js';
 import { WORLD_SYSTEMS } from './world/world-systems-registry.js';
 import { SPECIES_SYSTEMS } from './species/species-systems-registry.js';
-// 120 rule systems; each category names its real consumer.
 const CONSUMERS = {
   spots:'data/spots+logic/shadow+world3d/shore',
   weather:'data/weather+logic/shadow+world3d/sky-water',

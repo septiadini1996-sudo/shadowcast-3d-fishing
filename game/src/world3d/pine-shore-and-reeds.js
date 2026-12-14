@@ -1,25 +1,15 @@
 import { poly, line3d } from './polygon-painter-depth.js';
 import { makeRng } from '../core/seeded-rng.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-function pine(ctx, cam, x, z, h, w, shade, rim, seed){
-  const rng = makeRng(seed), lean = (rng() - .5) * w * .3;
-  poly(ctx, cam, [[x - .12, 0, z], [x + .12, 0, z],
-    [x + lean * .35 + .05, h * .34, z], [x + lean * .35 - .05, h * .34, z]], '#463322');
-  for (let tier = 0; tier < 6; tier++){
-    const t = tier / 5, y0 = h * (.1 + t * .58), y1 = h * (.44 + t * .58);
-    const ww = w * (1 - t * .62) * (.92 + rng() * .16), cx = x + lean * t, pts = [];
-    for (let s = 0; s <= 7; s++){
-      const f = s / 7;
-      pts.push([cx - ww * (1 - f * .86), y0 + (y1 - y0) * f - (s % 2 ? h * .045 : h * .012), z]);
-    }
-    for (let s = 7; s >= 0; s--){
-      const f = s / 7;
-      pts.push([cx + ww * (1 - f * .86), y0 + (y1 - y0) * f - (s % 2 ? h * .045 : h * .012), z]);
-    }
-    poly(ctx, cam, pts, shade);
-    if (rim && tier > 1) line3d(ctx, cam, [cx + ww * .66, y0 + h * .04, z],
-      [cx + lean * .2, y1 - h * .03, z], rim, Math.max(1.1, 80 / z));
-  }
+function pine(ctx,cam,x,z,h,w,shade,rim,seed){
+ const rng=makeRng(seed),lean=(rng()-.5)*w*.3;
+ poly(ctx,cam,[[x-.12,0,z],[x+.12,0,z],[x+lean*.35+.05,h*.34,z],[x+lean*.35-.05,h*.34,z]],'#463322');
+ for(let tier=0;tier<6;tier++){const t=tier/5,y0=h*(.1+t*.58),y1=h*(.44+t*.58);
+  const ww=w*(1-t*.62)*(.92+rng()*.16),cx=x+lean*t,pts=[];
+  for(let s=0;s<=7;s++){const f=s/7;pts.push([cx-ww*(1-f*.86),y0+(y1-y0)*f-(s%2?h*.045:h*.012),z]);}
+  for(let s=7;s>=0;s--){const f=s/7;pts.push([cx+ww*(1-f*.86),y0+(y1-y0)*f-(s%2?h*.045:h*.012),z]);}
+  poly(ctx,cam,pts,shade);
+  if(rim&&tier>1)line3d(ctx,cam,[cx+ww*.66,y0+h*.04,z],[cx+lean*.2,y1-h*.03,z],rim,Math.max(1.1,80/z));}
 }
 export function drawPineShore(ctx, cam, spot){
   const kind = typeof spot === 'string' ? spot : spot.kind;
