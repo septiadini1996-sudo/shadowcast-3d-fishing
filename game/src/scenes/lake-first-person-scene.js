@@ -10,13 +10,16 @@ import { shadowTip } from '../logic/shadow-length-from-sun.js';
 import { ruleById } from '../systems/all-systems-registry.js';
 export function drawLake(ctx, state, moment){
  const cam=cameraAt(state.time,state.phase);
- drawSky(ctx,state.hour,state.weather); drawBirds(ctx,state.time);
- drawWater(ctx,cam,state.hour,state.time,state.weather,state.spot);
- drawPineShore(ctx,cam,state.spot);
+ if(!state.webgl){
+  drawSky(ctx,state.hour,state.weather);
+  drawWater(ctx,cam,state.hour,state.time,state.weather,state.spot);
+  drawPineShore(ctx,cam,state.spot);
+ }
+ drawBirds(ctx,state.time);
  const tip=shadowTip(state.hour,state.spot,state.weather,state.lure,state.gearReach);
  const {lure,tipPoint}=drawShadowStrike(ctx,cam,tip,state.time,
   moment==='bite'?state.ring:3,state.weather);
- drawReedsAndLilies(ctx,cam,state.time,state.spot,state.weather);
+ if(!state.webgl) drawReedsAndLilies(ctx,cam,state.time,state.spot,state.weather);
  const lurePx=drawLure(ctx,cam,lure,state.lure,state.time);
  const tipPx=project(cam,tipPoint.x,0,tipPoint.z); tipPx.y+=14;
  let target=lurePx;
@@ -57,7 +60,7 @@ export function drawLake(ctx, state, moment){
  drawRodAndLine(ctx,target,
   moment==='fight'&&state.fight?state.fight.tension:22,state.time);
  drawForegroundReeds(ctx,state.time,state.weather);
- grade(ctx,state.hour,state.weather);
+ if(!state.webgl) grade(ctx,state.hour,state.weather);
  return {tip,tipPx,lurePx};
 }
 function grade(ctx, hour, weather){

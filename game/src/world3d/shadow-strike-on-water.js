@@ -54,9 +54,6 @@ export function drawLure(ctx, cam, lurePoint, lure, time=0){
  ctx.moveTo(-L*0.92,0); ctx.lineTo(-L*(1+profile[2]*0.55),-D*0.72);
  ctx.lineTo(-L*(0.82+profile[2]*0.3),0); ctx.lineTo(-L*(1+profile[2]*0.45),D*0.62);
  ctx.closePath(); ctx.fill();
- ctx.strokeStyle='#fff4d6cc'; ctx.lineWidth=2; ctx.beginPath();
- ctx.moveTo(-L*0.8,-D*0.28);
- ctx.quadraticCurveTo(0,-D*0.82,L*0.8,-D*0.2); ctx.stroke();
  if(lure?.shape==='frog'){
   ctx.fillStyle=`hsl(${flash} 60% 42%)`;
   for(const [ex,ey,r] of [[-0.2,-0.72,0.3],[0.42,-0.68,0.26]]){

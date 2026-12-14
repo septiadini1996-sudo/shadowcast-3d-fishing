@@ -8,9 +8,12 @@ import { drawCaught, drawPlan } from './scenes/caught-sell-hold-release.js';
 import { applyAction, tickBite } from './logic/player-actions.js';
 import { cue, ensureAudio } from './audio/lake-synth-cues.js';
 import { SYSTEMS } from './systems/all-systems-registry.js';
+import { createLakeRenderer } from './world3d/webgl-lake-renderer.js';
 // SHADOWCAST 3D: fish strike the shadow, never the lure.
 const canvas = document.getElementById('lake');
 const ctx = canvas.getContext('2d');
+const lakeRenderer = createLakeRenderer(document.getElementById('gl'),
+  () => render());
 const params = new URLSearchParams(location.search);
 const shot = Number(params.get('shot') || 0);
 const state = shot >= 1 && shot <= 4 ? snapshotState(shot) : createState();
@@ -18,6 +21,11 @@ if (shot) state.time = 2.35;
 let buttons = [];
 function render(){
   buttons = [];
+  const moment = state.phase === 'bite' || state.phase === 'help' ? 'bite'
+    : state.phase === 'fight' || state.phase === 'caught'
+      || state.phase === 'menu' ? 'fight' : 'calm';
+  state.webgl = lakeRenderer.draw(state, moment);
+  ctx.clearRect(0, 0, 1024, 640);
   if (state.phase === 'menu') drawMenu(ctx, state, buttons);
   else if (state.phase === 'help') drawHelp(ctx, state, buttons);
   else if (state.phase === 'codex') drawCodex(ctx, state, buttons);
@@ -69,7 +77,12 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
+window.addEventListener('resize', () => {
+  lakeRenderer.resize();
+  render();
+});
 render();
 requestAnimationFrame(frame);
 window.__shadowcast = { state, act, systems:SYSTEMS.length,
+  webgl:lakeRenderer,
   consumers:[...new Set(SYSTEMS.map(s => s.consumer))] };

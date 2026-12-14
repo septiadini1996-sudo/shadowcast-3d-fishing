@@ -14,6 +14,7 @@ import { priceCatch, settleCatch, sellHeldAtDusk } from '../logic/economy-sell-h
 import { applyAction, tickBite } from '../logic/player-actions.js';
 import { makeRng } from '../core/seeded-rng.js';
 import { SYSTEMS, runAllSystems, applySystem } from '../systems/all-systems-registry.js';
+import { WEBGL_LAKE, chooseLakeRenderer } from '../world3d/webgl-lake-renderer.js';
 const R=[], check=(n,ok)=>R.push([n,Boolean(ok)]), uniq=a=>new Set(a).size;
 check('catalogue',SPECIES.length===72&&FORMS.length===288&&LURES.length===48
   &&SPOTS.length===24&&LAKE_HOURS.length===12&&WEATHER.length===36);
@@ -130,6 +131,10 @@ check('spot/EV wiring',shadowTip(16,SPOTS.find(s=>s.id==='willow-bend'),
   snap.weather,snap.lure,0).windowBonus>tip.windowBonus
   &&expectedGold(tip,16,snap.spot,weatherAt(18),'shad')
   !==expectedGold(tip,16,snap.spot,snap.weather,'shad'));
+check('webgl water/fallback',WEBGL_LAKE.features.length===9
+  &&['waterNormal','shoreColor','sun','fog','ghost'].every(s=>WEBGL_LAKE.fragment.includes(s))
+  &&chooseLakeRenderer(true,false)&&!chooseLakeRenderer(false,false)
+  &&!chooseLakeRenderer(true,true));
 const failed=R.filter(([,ok])=>!ok);
 console.log('SELFTEST '+(R.length-failed.length)+'/'+R.length+' PASS');
 for(const [name] of failed)console.log('FAIL '+name);

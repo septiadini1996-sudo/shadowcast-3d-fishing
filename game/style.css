@@ -1,4 +1,6 @@
 html,body{margin:0;padding:0;background:#101826;min-height:100%}
 body{display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
-#stage{width:min(100vw,160vh);aspect-ratio:1024/640;line-height:0}
-#lake{width:100%;height:100%;display:block;background:#f4b183;cursor:pointer;touch-action:manipulation}
+#stage{position:relative;width:min(100vw,160vh);aspect-ratio:1024/640;line-height:0}
+#gl,#lake{position:absolute;inset:0;width:100%;height:100%;display:block}
+#gl{background:#f4b183}
+#lake{background:transparent;cursor:pointer;touch-action:manipulation}
