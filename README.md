@@ -21,4 +21,4 @@ Play: `node serve.ts`, open localhost:8080. Space cast/hook/reel, E ease,
 W wait, M move, S swap, C codex, L ledger.
 Verify: `node game/src/tests/selftest-shadowcast-3d.js`.
 
-MIT. Built for make.fun Best Fishing Game.
+MIT licence. Built for the make.fun Best Fishing Game bounty.
