@@ -10,5 +10,4 @@ import * as i from './journal-species-count.js';
 import * as j from './ledger-day-worth.js';
 import * as k from './purse-carries-forward.js';
 import * as l from './no-double-sunset.js';
-// Economy rules behind the ledger and the shop.
 export const ECONOMY_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l];

@@ -32,9 +32,9 @@ export function drawCodex(ctx, state, buttons){
     text(ctx, species.name, x + 88, y - 9, 16, '#2c2119');
     stars(ctx, x + 88, y + 13, species.rarity, 12);
     text(ctx, form.label + '/' + form.pattern, x + 276, y - 9, 12.5, '#8a4a30', 'right');
-    text(ctx, species.habitat + '·' + species.pattern + '·' + species.depth
-      + 'm·' + species.bait + '·' + species.price + 'g',
-      x + 156, y + 13, 10.5, '#6d5638');
+    text(ctx, species.habitat.split(' ')[0] + '·' + species.pattern + '·'
+      + species.depth + 'm·' + species.bait + '·' + species.price + 'g',
+      x + 278, y + 13, 10, '#6d5638', 'right');
   });
   LURE_SHAPES.forEach((shape, i) => {
     const lure = LURES.find(l => l.shape === shape.key && l.body === 'Ember');

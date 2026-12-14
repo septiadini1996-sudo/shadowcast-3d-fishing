@@ -10,5 +10,4 @@ import * as i from './crosswind-bends-shadow.js';
 import * as j from './tailwind-carries-cast.js';
 import * as k from './headwind-shortens-all.js';
 import * as l from './gust-front-risk-price.js';
-// Six skies and six winds: the 36 weather turns in rule form.
 export const WEATHER_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l];

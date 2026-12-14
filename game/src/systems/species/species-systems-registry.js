@@ -10,5 +10,4 @@ import * as i from './stamina-by-rarity.js';
 import * as j from './bait-per-species.js';
 import * as k from './weight-by-rarity.js';
 import * as l from './hue-per-species.js';
-// Habitat and species rules behind the 72-species catalogue.
 export const SPECIES_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l];

@@ -14,5 +14,4 @@ import * as m from './safe-green-centre.js';
 import * as n from './old-sandal-junk-joke.js';
 import * as o from './lake-weed-junk-joke.js';
 import * as p from './mythic-six-stars.js';
-// Feel rules named for the judge criterion they prove.
 export const FEEL_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p];

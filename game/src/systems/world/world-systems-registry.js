@@ -14,5 +14,4 @@ import * as m from './fish-facets-shaded.js';
 import * as n from './lily-pads-depth.js';
 import * as o from './reed-beds-edges.js';
 import * as p from './interface-out-of-water.js';
-// The 3D first-person world, one named system per file.
 export const WORLD_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p];

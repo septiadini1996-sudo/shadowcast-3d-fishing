@@ -10,5 +10,4 @@ import * as i from './moth-lure-soft-landing.js';
 import * as j from './shad-lure-mythic-bait.js';
 import * as k from './silver-shad-bait-window.js';
 import * as l from './worm-bait-honest-window.js';
-// Rods, line, reel, net, lure silhouettes and bait windows.
 export const GEAR_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l];

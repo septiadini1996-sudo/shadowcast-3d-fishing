@@ -9,7 +9,6 @@ import { applyAction, tickBite } from './logic/player-actions.js';
 import { cue, ensureAudio } from './audio/lake-synth-cues.js';
 import { SYSTEMS } from './systems/all-systems-registry.js';
 import { createLakeRenderer } from './world3d/webgl-lake-renderer.js';
-// SHADOWCAST 3D: fish strike the shadow, never the lure.
 const canvas = document.getElementById('lake');
 const ctx = canvas.getContext('2d');
 const lakeRenderer = createLakeRenderer(document.getElementById('gl'),

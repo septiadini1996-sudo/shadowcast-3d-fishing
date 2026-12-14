@@ -173,14 +173,14 @@ export function drawWaterEvent(ctx,x,y,size,age,strength=1){
  for(let i=0;i<4;i++){
   const local=age-i*0.24; if(local<0) continue;
   const grow=1-Math.exp(-local*1.65), r=size*(0.42+grow*(1.55+i*0.34));
-  const alpha=strength*(0.52-i*0.1)*Math.exp(-local*0.92);
+  const alpha=strength*(0.68-i*0.12)*Math.exp(-local*0.92);
   ctx.strokeStyle=`rgba(244,252,250,${alpha})`;
-  ctx.lineWidth=Math.max(0.8,2.2-i*0.34-grow*0.7);
+  ctx.lineWidth=Math.max(1,2.7-i*0.4-grow*0.7);
   ctx.beginPath(); ctx.ellipse(x,y+4+i*2,r,r*0.19,0,0,7); ctx.stroke();
  }
  const crown=Math.sin(Math.min(age/0.72,1)*Math.PI)*strength;
  if(crown>0.03){
-  ctx.strokeStyle=`rgba(250,253,252,${0.62*crown})`; ctx.lineWidth=1.7;
+  ctx.strokeStyle=`rgba(250,253,252,${0.8*crown})`; ctx.lineWidth=2.2;
   ctx.beginPath();
   ctx.ellipse(x,y+1,size*(0.48+ease*0.34),size*0.11*(0.6+crown),
    0,Math.PI*1.04,Math.PI*1.96); ctx.stroke();

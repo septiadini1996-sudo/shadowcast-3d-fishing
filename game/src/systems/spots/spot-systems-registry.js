@@ -22,5 +22,4 @@ import * as u from './moon-bay-dusk-bonus.js';
 import * as v from './wind-gap-gust-risk.js';
 import * as w from './still-backwater-patient.js';
 import * as x from './sturgeon-trench-mythic.js';
-// All 24 spot rules, one file per spot.
 export const SPOT_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x];

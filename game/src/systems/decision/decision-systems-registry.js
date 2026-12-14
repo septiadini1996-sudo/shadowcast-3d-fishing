@@ -14,5 +14,4 @@ import * as m from './hold-for-dusk.js';
 import * as n from './release-journal-honour.js';
 import * as o from './bait-match-window.js';
 import * as p from './silhouette-draws-species.js';
-// Every priced decision the player weighs each turn.
 export const DECISION_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p];
