@@ -11,14 +11,14 @@ export function drawRodAndLine(ctx, target, tension, time){
  ctx.save(); ctx.lineCap='round';
  for(let i=0;i<14;i++){
   const p=curve(i/14), q=curve((i+1)/14);
-  ctx.strokeStyle='#241a12'; ctx.lineWidth=rod.width+2-i*0.85;
+  ctx.strokeStyle='#241a12'; ctx.lineWidth=rod.width-1-i*0.72;
   ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
   ctx.strokeStyle=`rgba(255,205,150,${rod.rim})`;
-  ctx.lineWidth=Math.max(1.2,4.5-i*0.28);
-  ctx.beginPath(); ctx.moveTo(p.x-3,p.y); ctx.lineTo(q.x-2,q.y); ctx.stroke();
+  ctx.lineWidth=Math.max(1,3.8-i*0.24);
+  ctx.beginPath(); ctx.moveTo(p.x-2.5,p.y); ctx.lineTo(q.x-1.6,q.y); ctx.stroke();
  }
  for(const t of [0.34,0.52,0.68,0.82,0.93].slice(0,rod.guides)){
-  const p=curve(t), r=11-t*6.5;
+  const p=curve(t), r=9.5-t*5.6;
   ctx.strokeStyle='#8a6c3c'; ctx.lineWidth=3.4;
   ctx.beginPath(); ctx.arc(p.x+r*0.7,p.y+r*0.55,r,0,7); ctx.stroke();
   ctx.strokeStyle='#e8cf96'; ctx.lineWidth=1.8;
@@ -34,8 +34,8 @@ export function drawRodAndLine(ctx, target, tension, time){
  }
  drawReel(ctx,grip.x+74,grip.y-116,time);
  drawGlovedHand(ctx,curve(0.1),curve(0.2));
- const sag=Math.max(3,44-tension*0.42);
- for(const [c,w] of [['#465a6473',3.6],['#fcfdfcf2',2.2]]){
+ const sag=Math.max(2,32-tension*0.42);
+ for(const [c,w] of [['#465a6473',3],['#fcfdfcf2',1.8]]){
   ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath();
   ctx.moveTo(tip.x,tip.y);
   ctx.quadraticCurveTo((tip.x+target.x)/2,(tip.y+target.y)/2+sag,target.x,target.y);

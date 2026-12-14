@@ -21,23 +21,27 @@ export function drawLake(ctx, state, moment){
  const tipPx=project(cam,tipPoint.x,0,tipPoint.z); tipPx.y+=14;
  let target=lurePx;
  if(moment==='fight'&&state.pending){
-  const fishX=tipPx.x+22, fishY=tipPx.y-102+Math.sin(state.time*2.1)*10;
-  drawFishShadow(ctx,fishX-6,tipPx.y+12,104);
+  const fishX=tipPx.x+26, fishY=tipPx.y-74+Math.sin(state.time*2.1)*8;
+  drawFishShadow(ctx,fishX-6,tipPx.y+12,96);
+  ctx.save(); ctx.globalAlpha=0.34;
+  drawFish(ctx,fishX+14,tipPx.y+30,88,state.pending.species,
+   0.1,state.time+1.4,state.pending.form);
+  ctx.restore();
   const reflect=ruleById('world-fish').reflect;
-  for(let slice=0;slice<7;slice++){
-   ctx.save(); ctx.globalAlpha=reflect-slice*0.038;
-   ctx.beginPath(); ctx.rect(fishX-190,tipPx.y+14+slice*11,380,11); ctx.clip();
-   ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)*(2+slice*1.6),tipPx.y+16);
-   ctx.scale(1,-0.36); ctx.translate(-fishX,-(tipPx.y+16));
-   drawFish(ctx,fishX,tipPx.y+16+(tipPx.y-fishY)*0.36,100,
+  for(let slice=0;slice<6;slice++){
+   ctx.save(); ctx.globalAlpha=reflect*0.8-slice*0.04;
+   ctx.beginPath(); ctx.rect(fishX-180,tipPx.y+14+slice*10,360,10); ctx.clip();
+   ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)*(2+slice*1.8),tipPx.y+16);
+   ctx.scale(1,-0.32); ctx.translate(-fishX,-(tipPx.y+16));
+   drawFish(ctx,fishX,tipPx.y+16+(tipPx.y-fishY)*0.32,94,
     state.pending.species,0.16,state.time,state.pending.form);
    ctx.restore();
   }
-  drawSplash(ctx,tipPx.x+2,tipPx.y+6,64,state.time);
-  const mouth=drawFish(ctx,fishX,fishY,100,state.pending.species,
-   -0.18,state.time,state.pending.form);
+  drawSplash(ctx,tipPx.x+2,tipPx.y+6,44,state.time);
+  const mouth=drawFish(ctx,fishX,fishY,94,state.pending.species,
+   -0.16,state.time,state.pending.form);
   target={x:mouth.mouthX,y:mouth.mouthY};
-  drawSplash(ctx,fishX-128,tipPx.y+12,42,state.time+2);
+  drawSplash(ctx,fishX-118,tipPx.y+12,28,state.time+2);
  }
  if(moment==='bite'){
   const dip=Math.sin(state.time*6)*5;
@@ -76,13 +80,13 @@ function drawForegroundReeds(ctx, time, weather){
  const reeds=ruleById('feel-reeds'), gust=weather?.gust||0;
  ctx.save(); ctx.lineCap='round';
  ctx.shadowColor='#142c20cc'; ctx.shadowBlur=reeds.blur;
- for(const side of [0,1]) for(let i=0;i<7;i++){
-  const baseX=side?1024-i*14:i*14;
-  const lean=(side?-1:1)*(30+i*10)
+ for(const side of [0,1]) for(let i=0;i<5;i++){
+  const baseX=side?1024-i*13:i*13;
+  const lean=(side?-1:1)*(26+i*9)
    +Math.sin(time*(1.2+gust)+i*1.7+side*3)*reeds.amp*60*(1+gust)
    +(weather?.lean||0)*18;
-  ctx.strokeStyle=`rgba(22,46,32,${0.4+i*0.05})`;
-  ctx.lineWidth=10-i; ctx.beginPath(); ctx.moveTo(baseX,650);
+  ctx.strokeStyle=`rgba(22,46,32,${0.34+i*0.05})`;
+  ctx.lineWidth=8-i; ctx.beginPath(); ctx.moveTo(baseX,650);
   ctx.quadraticCurveTo(baseX+lean*0.4,470,baseX+lean,292+i*27); ctx.stroke();
   ctx.strokeStyle=`rgba(255,216,160,${reeds.rim})`; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(baseX+3,650);

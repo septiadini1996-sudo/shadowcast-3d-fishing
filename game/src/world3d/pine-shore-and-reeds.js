@@ -1,22 +1,27 @@
 import { poly, line3d } from './polygon-painter-depth.js';
 import { makeRng } from '../core/seeded-rng.js';
 import { ruleById } from '../systems/all-systems-registry.js';
+// Six ragged needle tiers, leaning trunk, tone varies tree by tree.
 function pine(ctx, cam, x, z, h, w, shade, rim, seed){
- const rng=makeRng(seed);
- poly(ctx,cam,[[x-0.14,0,z],[x+0.14,0,z],[x+0.08,h*0.3,z],[x-0.08,h*0.3,z]],'#4a3626');
- for(let tier=0;tier<4;tier++){
-  const t=tier/3, y0=h*(0.16+t*0.52), y1=h*(0.52+t*0.56);
-  const ww=w*(1-t*0.52), lean=(rng()-0.5)*w*0.16, pts=[];
-  for(let s=0;s<=5;s++){
-   const f=s/5;
-   pts.push([x-ww*(1-f*0.82)+lean*f,y0+(y1-y0)*f-(s%2?h*0.035:0),z]);
+ const rng=makeRng(seed), lean=(rng()-0.5)*w*0.34;
+ poly(ctx,cam,[[x-0.13,0,z],[x+0.13,0,z],
+  [x+lean*0.4+0.06,h*0.34,z],[x+lean*0.4-0.06,h*0.34,z]],'#463322');
+ for(let tier=0;tier<6;tier++){
+  const t=tier/5, y0=h*(0.1+t*0.58), y1=h*(0.44+t*0.58);
+  const ww=w*(1-t*0.62)*(0.92+rng()*0.16), cx=x+lean*t, pts=[];
+  const teeth=7;
+  for(let s=0;s<=teeth;s++){
+   const f=s/teeth;
+   pts.push([cx-ww*(1-f*0.86),y0+(y1-y0)*f-(s%2?h*0.045:h*0.012),z]);
   }
-  for(let s=5;s>=0;s--){
-   const f=s/5;
-   pts.push([x+ww*(1-f*0.82)+lean*f,y0+(y1-y0)*f-(s%2?h*0.035:0),z]);
+  for(let s=teeth;s>=0;s--){
+   const f=s/teeth;
+   pts.push([cx+ww*(1-f*0.86),y0+(y1-y0)*f-(s%2?h*0.045:h*0.012),z]);
   }
   poly(ctx,cam,pts,shade);
-  if(rim) line3d(ctx,cam,[x+ww*0.72,y0+h*0.05,z],[x+lean,y1,z],rim,Math.max(1.2,90/z));
+  if(rim&&tier>1)
+   line3d(ctx,cam,[cx+ww*0.66,y0+h*0.04,z],[cx+lean*0.2,y1-h*0.03,z],
+    rim,Math.max(1.1,80/z));
  }
 }
 export function drawPineShore(ctx, cam, spot){
@@ -24,33 +29,43 @@ export function drawPineShore(ctx, cam, spot){
  const cover=spot.cover??0.45, hue=spot.hue??120;
  const seed=kind.length*131+17, pineRule=ruleById('world-pines');
  let rng=makeRng(seed+900); const far=[];
- for(let i=0;i<64;i++)
-  far.push({x:-60+rng()*120,z:66+rng()*9,h:5.5+rng()*5,w:1.3+rng()});
+ for(let i=0;i<78;i++)
+  far.push({x:-64+rng()*128,z:68+rng()*10,h:5+rng()*5.4,w:1.15+rng()*0.95});
  far.sort((a,b)=>b.z-a.z);
  far.forEach((t,i)=>pine(ctx,cam,t.x,t.z,t.h,t.w,
-  `hsla(${hue} 18% 42% / ${0.55+pineRule.haze*0.5})`,null,seed+i*7));
- poly(ctx,cam,[[-58,0,65],[58,0,65],[58,0,52],[-58,0,52]],`hsl(${hue} 24% 27%)`);
- poly(ctx,cam,[[-58,0,56],[58,0,56],[58,0,52],[-58,0,52]],`hsl(${hue} 26% 34%)`);
- poly(ctx,cam,[[-58,0,53.4],[58,0,53.4],[58,0,52],[-58,0,52]],`hsl(${hue} 28% 42%)`);
+  `hsla(${hue+8} ${14+(i%4)*3}% ${40+(i%5)*2}% / ${0.5+pineRule.haze*0.55})`,
+  null,seed+i*7));
+ poly(ctx,cam,[[-60,0,66],[60,0,66],[60,0,52],[-60,0,52]],`hsl(${hue} 22% 29%)`);
+ poly(ctx,cam,[[-60,0,57],[60,0,57],[60,0,52],[-60,0,52]],`hsl(${hue} 25% 35%)`);
+ poly(ctx,cam,[[-60,0,53.6],[60,0,53.6],[60,0,52],[-60,0,52]],
+  `hsl(${hue+16} 30% 44%)`);
  rng=makeRng(seed); const mid=[];
- for(let i=0;i<pineRule.trees;i++)
-  mid.push({x:-50+rng()*100,z:53+rng()*9,h:4.6+rng()*5.2,w:1.05+rng()*1.05});
+ for(let i=0;i<pineRule.trees;i++){
+  let x=-54+rng()*108;
+  if(Math.abs(x)<13) x=Math.sign(x||1)*(13+rng()*9);
+  mid.push({x,z:54+rng()*9,h:4.2+rng()*4.8,w:0.95+rng()*0.95});
+ }
  mid.sort((a,b)=>b.z-a.z);
  mid.forEach((t,i)=>pine(ctx,cam,t.x,t.z,t.h,t.w,
-  t.z>59?`hsl(${hue} 28% 24%)`:t.z>56.5?`hsl(${hue} 30% 20%)`:`hsl(${hue} 32% 16%)`,
+  t.z>60?`hsl(${hue+(i%3)*4} ${24+(i%4)*3}% ${26+(i%3)*2}%)`
+   :t.z>57?`hsl(${hue+(i%3)*4} ${28+(i%4)*3}% ${21+(i%3)*2}%)`
+   :`hsl(${hue+(i%3)*4} ${31+(i%4)*3}% ${16+(i%3)*2}%)`,
   `rgba(255,205,150,${pineRule.rim})`,seed+300+i*11));
  rng=makeRng(seed+55); const near=[];
- for(let i=0;i<Math.round(8+cover*9);i++)
-  near.push({x:(i%2?1:-1)*(18+rng()*14),z:27+rng()*20,h:5.8+rng()*4,w:1.5+rng()});
+ for(let i=0;i<Math.round(7+cover*8);i++)
+  near.push({x:(i%2?1:-1)*(21+rng()*13),z:30+rng()*19,
+   h:4.8+rng()*3.4,w:1.25+rng()*0.85});
  near.sort((a,b)=>b.z-a.z);
- near.forEach((t,i)=>pine(ctx,cam,t.x,t.z,t.h,t.w,`hsl(${hue} 34% 13%)`,
-  `rgba(255,212,158,${pineRule.rim+0.12})`,seed+700+i*13));
+ near.forEach((t,i)=>pine(ctx,cam,t.x,t.z,t.h,t.w,
+  `hsl(${hue+(i%3)*5} ${33+(i%3)*4}% ${13+(i%3)*2}%)`,
+  `rgba(255,212,158,${pineRule.rim+0.14})`,seed+700+i*13));
  rng=makeRng(seed+21);
  for(let i=0;i<46;i++){
-  const x=-52+rng()*104, z=51.4+rng()*1.4, s=0.35+rng()*0.8;
-  poly(ctx,cam,[[x-s,0,z],[x-s*0.4,s*0.55,z],[x+s*0.5,s*0.7,z],[x+s,0,z]],
-   rng()>0.5?'#6d6a60':'#5b584f');
-  line3d(ctx,cam,[x-s*0.4,s*0.55,z],[x+s*0.5,s*0.7,z],'#ffdcafa6',1.6);
+  const x=-54+rng()*108, z=51.3+rng()*1.5, s=0.32+rng()*0.78;
+  poly(ctx,cam,[[x-s,0,z],[x-s*0.42,s*0.52,z],[x+s*0.18,s*0.72,z],
+   [x+s*0.62,s*0.4,z],[x+s,0,z]],rng()>0.5?'#6f6a5e':'#5b574d');
+  line3d(ctx,cam,[x-s*0.42,s*0.52,z],[x+s*0.18,s*0.72,z],'#ffdcafae',1.6);
+  line3d(ctx,cam,[x+s*0.18,s*0.72,z],[x+s*0.62,s*0.4,z],'#ffe9c466',1.2);
  }
 }
 export function drawReedsAndLilies(ctx, cam, time, spot, weather){

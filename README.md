@@ -6,7 +6,9 @@
 
 A 3D first-person fishing game for [make.fun](https://make.fun). You sit in the
 boat, gloved hand on the rod, and cast a lure whose shadow stretches across
-reflective water as the sun moves through 12 lake hours, 07:00-18:00. Fish
+low-poly faceted water as the sun moves through 12 lake hours, 07:00-18:00:
+ripple lines pack to a bright horizon, gold streaks fake the sun, foam is
+almost zero, a transparent silhouette ghosts under the surface. Fish
 strike the shadow tip, never the lure. Waiting grows a longer, deeper shadow
 and bigger fish, but burns the hours that could hold casts. Spots bend or cut
 the shadow, lure silhouettes draw species families, weather moves shadow,
@@ -15,14 +17,12 @@ is eaten from your stocked tin.
 
 ## Catalogue
 
-- 72 species in six habitats, each habitat with its own body proportions,
-  pattern (bars, stripe, spots, bands, scutes, mottle), saturation and light;
+- 72 species in six habitats, each with its own body, pattern and light;
   rarity stars 1-5 plus one six-star mythic
 - 288 forms (Plain/clean, Bright/flash, Old/scars, Shadow/veil) differing in
   price, stamina, hook window, markings and eye colour in the frame
 - 48 lures: twelve bodies in four silhouettes (Dart, Frog, Moth, Shad), each
-  with reach, window, drawn family, flash hue, profile, action and sink depth,
-  drawn as distinct silhouettes on the water and in the codex
+  with reach, window, flash, profile, action and sink depth
 - 24 spots that bend, cut or lengthen the shadow, each with cover density,
   hook-window shift, shore hue and price from its rule
 - 12 lake hours moving the sun, 36 weather turns (six skies, six winds) that
@@ -36,10 +36,8 @@ is eaten from your stocked tin.
 - Bait tin, gear owned once (rod drag, braid red-hold, net landing all read
   by the fight), sell/hold/release, ledger and tackle shop
 - Failed casts can hook an OLD SANDAL or LAKE WEED for +0 gold
-- 120 one-task system rules under `game/src/systems/` are the rule table:
-  decision minutes/steps, species bodies, spot cover, weather visuals, gear
-  drag, feel and world renderer parameters are consumed through the registry
-  by data, logic, renderer, scenes and selftest
+- 120 one-task system rules under `game/src/systems/` are the rule table,
+  consumed through the registry by data, logic, renderer and selftest
 
 ## Play
 

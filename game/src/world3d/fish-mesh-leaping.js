@@ -173,24 +173,27 @@ export function drawFishShadow(ctx, x, y, size){
 }
 export function drawSplash(ctx, x, y, size, time){
  ctx.save(); ctx.lineCap='round';
- ctx.fillStyle='#ebf8f84d'; ctx.beginPath();
- ctx.moveTo(x-size*0.9,y);
- ctx.quadraticCurveTo(x-size*0.45,y-size*1.05,x,y-size*0.58);
- ctx.quadraticCurveTo(x+size*0.46,y-size*1.1,x+size*0.9,y);
- ctx.quadraticCurveTo(x,y+size*0.18,x-size*0.9,y); ctx.fill();
- const splash=ruleById('feel-splash'), drops=splash.drops+6;
+ const splash=ruleById('feel-splash');
+ ctx.fillStyle='rgba(240,250,248,0.28)'; ctx.beginPath();
+ ctx.ellipse(x,y+3,size*0.82,size*0.17,0,0,7); ctx.fill();
+ ctx.strokeStyle='rgba(250,253,252,0.75)'; ctx.lineWidth=2;
+ ctx.beginPath(); ctx.ellipse(x,y+2,size*0.66,size*0.13,0,Math.PI*1.05,Math.PI*1.95);
+ ctx.stroke();
+ const drops=Math.round(splash.drops*0.7);
  for(let i=0;i<drops;i++){
-  const a=-Math.PI*(0.04+i/(drops+1)*0.92);
-  const len=size*splash.crown*(0.38+((i*37)%10)/12)*(0.92+Math.sin(time*6+i)*0.08);
-  const ex=x+Math.cos(a)*len, ey=y+Math.sin(a)*len*0.8;
-  ctx.strokeStyle='#f5fcfcbf'; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke();
-  ctx.fillStyle='#fafdfdf2'; ctx.beginPath();
-  ctx.arc(ex,ey,2+(i%3),0,7); ctx.fill();
+  const a=-Math.PI*(0.1+i/(drops+1)*0.8);
+  const len=size*splash.crown*(0.3+((i*37)%10)/16)*(0.92+Math.sin(time*6+i)*0.08);
+  const ex=x+Math.cos(a)*len, ey=y+Math.sin(a)*len*0.72;
+  ctx.strokeStyle='rgba(245,252,252,0.5)'; ctx.lineWidth=1.7;
+  ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*size*0.3,y-2);
+  ctx.quadraticCurveTo(x+Math.cos(a)*len*0.7,y+Math.sin(a)*len*0.62,ex,ey);
+  ctx.stroke();
+  ctx.fillStyle='rgba(250,253,253,0.92)'; ctx.beginPath();
+  ctx.arc(ex,ey,1.5+(i%3)*0.7,0,7); ctx.fill();
  }
- for(const [r,a] of [[0.95,0.65],[1.32,0.42],[1.7,0.22]].slice(0,splash.rings)){
-  ctx.strokeStyle=`rgba(245,252,252,${a})`; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.ellipse(x,y+4,size*r,size*r*0.21,0,0,7); ctx.stroke();
+ for(const [r,a] of [[1.0,0.5],[1.42,0.3],[1.85,0.16]].slice(0,splash.rings)){
+  ctx.strokeStyle=`rgba(245,252,252,${a})`; ctx.lineWidth=1.9;
+  ctx.beginPath(); ctx.ellipse(x,y+5,size*r,size*r*0.2,0,0,7); ctx.stroke();
  }
  ctx.restore();
 }

@@ -72,10 +72,16 @@ function drawClouds(ctx, dusk, sunX, weather){
 }
 function drawRidge(ctx, base, height, color, seed){
  const rng=makeRng(seed), pts=[[-20,base]];
- for(let x=-20;x<=1044;x+=54) pts.push([x+27,base-height*(0.35+rng()*0.85)]);
+ const phase=rng()*7, phase2=rng()*7;
+ for(let x=-20;x<=1044;x+=36){
+  const t=(x+20)/1064;
+  const lift=0.42+0.34*Math.sin(t*5.1+phase)+0.2*Math.sin(t*11.3+phase2)
+   +rng()*0.07;
+  pts.push([x+18,base-height*Math.max(0.16,lift)]);
+ }
  pts.push([1044,base]); screenPoly(ctx,pts,color,1);
  ctx.save();
- const facet=ruleById('world-ridges').facet;
+ const facet=ruleById('world-ridges').facet*0.55;
  for(let i=1;i<pts.length-1;i+=2){
   ctx.fillStyle=i%4===1?`rgba(255,222,176,${facet})`:`rgba(40,36,58,${facet})`;
   ctx.beginPath(); ctx.moveTo(pts[i][0],pts[i][1]);
@@ -83,7 +89,7 @@ function drawRidge(ctx, base, height, color, seed){
   ctx.lineTo(pts[i+1][0],base); ctx.lineTo(pts[i][0],base);
   ctx.closePath(); ctx.fill();
  }
- ctx.strokeStyle='#ffe0b080'; ctx.lineWidth=2;
+ ctx.strokeStyle='rgba(255,224,176,0.4)'; ctx.lineWidth=1.6;
  ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]);
  for(const p of pts.slice(1)) ctx.lineTo(p[0],p[1]);
  ctx.stroke(); ctx.restore();
