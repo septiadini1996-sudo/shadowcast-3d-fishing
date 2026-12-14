@@ -4,40 +4,26 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/septiadini1996-sudo/shadowcast-3d-fishing/rank.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/septiadini1996-sudo/shadowcast-3d-fishing/reward.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 
-A 3D first-person fishing game for [make.fun](https://make.fun). You sit in the
-boat, gloved hand on the rod, and cast a lure whose shadow stretches across
-low-poly faceted water as the sun moves through 12 lake hours, 07:00-18:00:
-ripple lines pack to a bright horizon, gold streaks fake the sun, foam is
-almost zero, a transparent silhouette ghosts under the surface. Fish
-strike the shadow tip, never the lure. Waiting grows a longer, deeper shadow
-and bigger fish, but burns the hours that could hold casts. Spots bend or cut
-the shadow, lure silhouettes draw species families, weather moves shadow,
-hook window and price, and the right bait widens the hook window before it
-is eaten from your stocked tin.
+3D first-person fishing for [make.fun](https://make.fun). Cast a lure whose
+shadow stretches over still, hour-coloured water, 07:00-18:00: ripples crowd
+to a bright horizon, one broken gold road fakes the sun, foam is near zero,
+a silhouette ghosts below. Fish strike the shadow tip, never the lure.
+Waiting deepens shadow and fish but burns hours; spots and weather move
+shadow, window and price; matched bait widens the hook window.
 
 ## Catalogue
 
-- 72 species in six habitats, each with its own body, pattern and light;
-  rarity stars 1-5 plus one six-star mythic
-- 288 forms (Plain/clean, Bright/flash, Old/scars, Shadow/veil) differing in
-  price, stamina, hook window, markings and eye colour in the frame
-- 48 lures: twelve bodies in four silhouettes (Dart, Frog, Moth, Shad), each
-  with reach, window, flash, profile, action and sink depth
-- 24 spots that bend, cut or lengthen the shadow, each with cover density,
-  hook-window shift, shore hue and price from its rule
-- 12 lake hours moving the sun, 36 weather turns (six skies, six winds) that
-  change shadow, window, price and the visible sky/water: light, cloud, rain
-  rings, mist, gust and wind lean
-- PLAN before commit: four moves priced in expected gold from the forecast,
-  bait stock, travel minutes and strike chance; THEN is reachable at 18:00
-- Real-time ring hook judged by millisecond offset, reel/ease fight calmed
-  by owned gear; tension gauge DANGER-CAUTION-SAFE-CAUTION-DANGER, with the
-  green SAFE zone narrowing by fish rarity (16-72 at one star, 31-53 mythic)
-- Bait tin, gear owned once (rod drag, braid red-hold, net landing all read
-  by the fight), sell/hold/release, ledger and tackle shop
-- Failed casts can hook an OLD SANDAL or LAKE WEED for +0 gold
-- 120 one-task system rules under `game/src/systems/` are the rule table,
-  consumed through the registry by data, logic, renderer and selftest
+- 72 species in six habitats, own body/pattern/light; stars 1-5, one mythic 6
+- 288 forms (Plain, Bright, Old, Shadow): price, stamina, window, markings
+- 48 lures: twelve bodies, four silhouettes, reach/window/flash/action/sink
+- 24 spots bending, cutting or lengthening the shadow, each priced by rule
+- 12 lake hours, 36 weather turns changing shadow, window, price, sky/water
+- PLAN before commit: four moves priced in expected gold; THEN reachable 18:00
+- Millisecond ring hook, reel/ease fight, gear-calmed tension; SAFE green
+  narrows by rarity (16-72 one star, 31-53 mythic)
+- Bait tin, gear owned once, sell/hold/release, ledger and tackle shop
+- Failed casts hook OLD SANDAL or LAKE WEED, +0 gold
+- 120 one-task system rules consumed by data, logic, renderer, selftest
 
 ## Play
 
@@ -46,8 +32,7 @@ node serve.ts
 # open http://localhost:8080
 ```
 
-Space casts and hooks, Space reels, E eases, W waits, M moves spot, S swaps
-lure, C opens the codex, L opens the ledger. Mouse and touch work too.
+Space cast/hook/reel, E ease, W wait, M move, S swap, C codex, L ledger.
 
 ## Verify
 
@@ -56,4 +41,4 @@ node game/src/tests/selftest-shadowcast-3d.js
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-MIT licensed. Built for the make.fun Best Fishing Game bounty.
+MIT. Built for make.fun Best Fishing Game.
