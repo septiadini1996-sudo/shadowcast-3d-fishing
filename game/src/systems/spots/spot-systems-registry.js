@@ -1,0 +1,26 @@
+import * as a from './reed-fen-lengthens-shadow.js';
+import * as b from './stone-point-deepens-tip.js';
+import * as c from './lily-shallows-cuts-shadow.js';
+import * as d from './deep-basin-rewards-waiting.js';
+import * as e from './birch-inlet-bends-shadow.js';
+import * as f from './cliff-shade-steals-sun.js';
+import * as g from './pine-mirror-doubles-light.js';
+import * as h from './old-jetty-honest-water.js';
+import * as i from './silt-shelf-shallows-tip.js';
+import * as j from './heron-roost-marks-fish.js';
+import * as k from './broken-dam-deep-pocket.js';
+import * as l from './willow-bend-softens-rings.js';
+import * as m from './gravel-bar-fast-shallow.js';
+import * as n from './mist-hollow-hides-tip.js';
+import * as o from './sunken-chapel-old-fish.js';
+import * as p from './ferry-crossing-wake-cuts.js';
+import * as q from './otter-run-stirs-prey.js';
+import * as r from './black-pool-night-price.js';
+import * as s from './sand-spit-bright-edge.js';
+import * as t from './alder-tunnel-shade-deep.js';
+import * as u from './moon-bay-dusk-bonus.js';
+import * as v from './wind-gap-gust-risk.js';
+import * as w from './still-backwater-patient.js';
+import * as x from './sturgeon-trench-mythic.js';
+// All 24 spot rules, one file per spot.
+export const SPOT_SYSTEMS = [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x];
