@@ -30,32 +30,32 @@ vec3 shoreColor(vec2 p,vec3 sun,float dusk,float reflected){
 vec3 d=normalize(vec3((p.x-.5)*1.6,(p.y-.606)*1.05,1.));
 vec3 col=skyColor(d,sun,dusk);
 float farR=ridge(p.x,1.7),nearR=ridge(p.x,4.9)-.035;
-vec3 farC=mix(vec3(.36,.44,.50),vec3(.40,.32,.44),dusk);
-vec3 nearC=mix(vec3(.20,.31,.34),vec3(.24,.23,.34),dusk);
+vec3 farC=mix(vec3(.48,.52,.54),vec3(.48,.38,.46),dusk);
+vec3 nearC=mix(vec3(.28,.38,.40),vec3(.32,.29,.38),dusk);
 col=mix(col,farC,smoothstep(farR+.004,farR-.004,p.y));
 col=mix(col,nearC,smoothstep(nearR+.004,nearR-.004,p.y));
-float haze=smoothstep(.72,.585,p.y)*(.30+uMist*.38);
-col=mix(col,vec3(.98,.76,.52),haze*.42);
-vec3 pineFar=vec3(.18,.30,.22),pineNear=vec3(.055,.13,.085);
-float pFar=pineLayer(p,.578,95.,13.,.05);
-float pMid=pineLayer(p,.572,58.,29.,.10);
-float pNear=pineLayer(p,.565,34.,47.,.19);
-float tone=.88+noise(p*vec2(90.,18.))*.24;
-if(reflected<.5)col=mix(col,pineFar*tone,pFar*(.48+uCover*.25));
-col=mix(col,pineNear*1.35*tone,pMid*(.72+uCover*.2));
-col=mix(col,pineNear*tone,pNear*(.88+uCover*.12));
+float haze=smoothstep(.76,.585,p.y)*(.38+uMist*.42);
+col=mix(col,vec3(.99,.78,.55),haze*.50);
+vec3 pineFar=vec3(.30,.40,.34),pineNear=vec3(.10,.20,.14);
+float pFar=pineLayer(p,.580,150.,13.,.04);
+float pMid=pineLayer(p,.574,92.,29.,.09);
+float pNear=pineLayer(p,.568,58.,47.,.17);
+float tone=.90+noise(p*vec2(90.,18.))*.20;
+if(reflected<.5)col=mix(col,pineFar*tone,pFar*(.34+uCover*.20));
+col=mix(col,pineNear*1.45*tone,pMid*(.54+uCover*.18));
+col=mix(col,pineNear*tone,pNear*(.72+uCover*.12));
 float rim=max(pNear,pMid*.72)*smoothstep(.42,.96,p.x)*uLight;
 col+=vec3(1.,.58,.28)*rim*.16;
 float shore=smoothstep(.590,.578,p.y)*smoothstep(.548,.572,p.y);
-col=mix(col,vec3(.10,.20,.13),shore*.72);
-if(reflected>.5){col=mix(col,vec3(.16,.38,.48),.30);
-col=mix(col,vec3(.98,.72,.44),.13);}
+col=mix(col,vec3(.16,.28,.20),shore*.55);
+if(reflected>.5){col=mix(col,vec3(.13,.34,.44),.38);
+col=mix(col,vec3(.98,.72,.44),.10);}
 return col;}
 float waveHeight(vec2 p){float t=uTime*(.55+uGust*.8);
 return sin(p.x*1.35+p.y*2.1+t)*.035+sin(p.x*-2.4+p.y*3.7-t*1.25)*.022+sin(p.x*5.2-p.y*6.4+t*1.7)*.010;}
 vec3 waterNormal(vec2 p){float e=.055,h=waveHeight(p);
 float hx=waveHeight(p+vec2(e,0.)),hz=waveHeight(p+vec2(0.,e));
-float k=.038*(.72+uGust*1.1)/e;return normalize(vec3((h-hx)*k,1.,(h-hz)*k));}
+float k=.030*(.62+uGust*1.1)/e;return normalize(vec3((h-hx)*k,1.,(h-hz)*k));}
 float segDist(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;
 return length(pa-ba*clamp(dot(pa,ba)/dot(ba,ba),0.,1.));}
 void main(){
@@ -70,27 +70,27 @@ if(rd.y>=-.012){col=shoreColor(p,sun,dusk,0.);}
 else{
 float dist=-ro.y/rd.y;vec3 hit=ro+rd*dist;vec2 wp=hit.xz;
 vec3 n=waterNormal(wp),viewDir=normalize(ro-hit);
-float fres=mix(.18,.92,pow(1.-max(dot(viewDir,n),0.),3.));
+float fres=mix(.14,.84,pow(1.-max(dot(viewDir,n),0.),3.));
 vec3 refl=reflect(rd,n);refl.y=abs(refl.y);
 vec2 rp=vec2(.5+refl.x/max(refl.z,.001)/1.6,
 .606+refl.y/max(refl.z,.001)/1.05);
-rp.x+=(noise(wp*1.7+uTime*.08)-.5)*.035;
-rp.y+=(noise(wp*2.3-uTime*.06)-.5)*.018;
+rp.x+=(noise(wp*1.7+uTime*.08)-.5)*.055;
+rp.y+=(noise(wp*2.3-uTime*.06)-.5)*.028;
 vec3 reflected=shoreColor(clamp(rp,vec2(0),vec2(1)),sun,dusk,1.);
-vec3 deep=mix(vec3(.012,.16,.22),vec3(.018,.12,.21),dusk);
-vec3 shallow=mix(vec3(.08,.36,.38),vec3(.16,.28,.36),dusk);
-float dm=clamp(1.-exp(-dist*.055),0.,1.);
-vec3 body=mix(deep,shallow,dm*.62);
-body=mix(body,vec3(.98,.68,.38),smoothstep(45.,110.,dist)*.20);
-col=mix(body,reflected,fres*(.88+uLight*.10));
+vec3 deep=mix(vec3(.006,.11,.17),vec3(.010,.09,.17),dusk);
+vec3 shallow=mix(vec3(.05,.30,.34),vec3(.11,.24,.32),dusk);
+float dm=clamp(1.-exp(-dist*.045),0.,1.);
+vec3 body=mix(deep,shallow,dm*.58);
+body=mix(body,vec3(.98,.68,.38),smoothstep(38.,110.,dist)*.24);
+col=mix(body,reflected,fres*(.82+uLight*.10));
 vec3 halfDir=normalize(sun+viewDir);
 float spec=pow(max(dot(n,halfDir),0.),180.);
 float road=exp(-pow((hit.x-(sunX-.5)*dist*1.15-uLean*dist*.08)
 /(2.+dist*.16),2.));
-col+=vec3(1.,.62,.28)*spec*(.75+road*1.45)*uLight;
+col+=vec3(1.,.62,.28)*spec*(.65+road*1.75)*uLight;
 float phase=wp.y*7.5-uTime*(.7+uGust)+noise(wp*1.3)*2.2;
 float ripple=smoothstep(.96,1.,sin(phase)*.5+.5);
-ripple*=smoothstep(90.,18.,dist)*(.055+uGust*.10);
+ripple*=smoothstep(90.,18.,dist)*(.038+uGust*.08);
 col+=vec3(.75,.88,.86)*ripple;
 float ringD=length((wp-vec2(2.16,16.15))*vec2(.55,1.));
 float ringBand=smoothstep(.16,.02,abs(ringD-(0.5+uSplash*2.6)));
@@ -103,10 +103,10 @@ vec2 gp=(wp-vec2(2.45,15.2))/vec2(2.7,.62);
 float ghost=smoothstep(1.,.72,length(gp));
 vec2 tp=(wp-vec2(-.15,15.2))/vec2(.75,.78);
 ghost=max(ghost,smoothstep(1.,.65,length(tp))*step(wp.x,.55)*.72)*uGhost;
-col=mix(col,vec3(.015,.07,.09),ghost*.42);
-float fog=1.-exp(-dist*(.010+uMist*.018));
-col=mix(col,vec3(.96,.72,.48),fog*(.34+uMist*.34));
-col*=1.-smoothstep(.34,0.,p.y)*.34;
+col=mix(col,vec3(.015,.07,.09),ghost*.36);
+float fog=1.-exp(-dist*(.013+uMist*.020));
+col=mix(col,vec3(.97,.74,.50),fog*(.42+uMist*.34));
+col*=1.-smoothstep(.38,0.,p.y)*.42;
 }
 float vig=smoothstep(.92,.28,distance(p,vec2(.5,.48)));
 col*=mix(.78,1.04,vig);col=pow(col,vec3(.92));

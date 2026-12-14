@@ -14,19 +14,19 @@ export function drawCover(ctx,state,buttons){const {tip}=drawLake(ctx,state,'fig
   const s=state.pending.species;
   const win=hookWindow(s,state.pending.form,state.lure,state.bait,state.weather,tip.windowBonus);
   const gold=priceCatch(state.pending,state.hour,state.spot,state.weather);
-  panel(ctx,556,452,454,66,.9);stars(ctx,576,476,s.rarity,19);
-  text(ctx,s.name.toUpperCase()+' '+state.pending.weight.toFixed(1)+'kg · +'+gold+' GOLD',692,476,20,'#fff');
+  panel(ctx,614,458,396,58,.86);stars(ctx,628,480,s.rarity,16);
+  text(ctx,s.name.toUpperCase()+' '+state.pending.weight.toFixed(1)+'kg · +'+gold+' GOLD',732,480,19,'#fff');
   text(ctx,'pending · RING '+strikeRing(s)+' · '+baitByKey(state.bait).label
-   +' x'+(state.baitStock[state.bait]||0)+' left · window '+win+'ms',783,502,14.5,'#f3d9a4','center');}
+   +' x'+(state.baitStock[state.bait]||0)+' left · window '+win+'ms',812,504,13.5,'#f3d9a4','center');}
   drawForecast(ctx, forecastRows(state));
   if (state.phase === 'fight'){
     const items = [['reel','REEL IN','#ffd166'],['ease','EASE LINE','#bfe3c8']];
     items.forEach(([action,label,fill], i) => {
-      const b = { x:24 + i * 205, y:578, w:190, h:46, action };
+      const b = { x:24 + i * 188, y:584, w:176, h:42, action };
       buttons.push(b);
       ctx.save(); ctx.fillStyle = fill;
       ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 13); ctx.fill(); ctx.restore();
-      text(ctx, label, b.x + b.w / 2, b.y + 24, 17, '#2c2119', 'center');
+      text(ctx, label, b.x + b.w / 2, b.y + 22, 16, '#2c2119', 'center');
     });
   } else {
     drawMoveButtons(ctx, moves, buttons);

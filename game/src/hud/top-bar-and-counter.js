@@ -1,7 +1,7 @@
 import { panel, text, chip } from './panels-and-text.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
 export function drawTopBar(ctx, state, buttons){
-  panel(ctx, 14, 12, 996, 54, 0.78);
+  panel(ctx, 14, 12, 996, 54, 0.72);
   text(ctx, 'SHADOWCAST 3D', 28, 40, 24, '#ffd166');
   let x = 238;
   x += chip(ctx, x, 24, String(state.hour).padStart(2,'0') + ':'
@@ -37,7 +37,7 @@ function drawSpeaker(ctx, x, y, on){
   ctx.restore();
 }
 export function drawCatalogueStrip(ctx){
-  panel(ctx, 448, 596, 562, 34, 0.85);
+  panel(ctx, 488, 598, 522, 32, 0.82);
   text(ctx, '72 SPECIES · 288 FORMS · 48 LURES · 24 SPOTS · 12 HOURS · 36 WEATHER',
-    729, 614, 14, '#f3d9a4', 'center');
+    749, 615, 13.5, '#f3d9a4', 'center');
 }

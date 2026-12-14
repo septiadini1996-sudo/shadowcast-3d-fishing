@@ -1,18 +1,18 @@
 import { panel, text } from './panels-and-text.js';
 export function drawPlanBanner(ctx, state, tip, moves){
   const best = moves.find(m => m.best) || moves[0];
-  panel(ctx, 342, 76, 446, 66, 0.88);
+  panel(ctx, 362, 74, 418, 60, 0.82);
   text(ctx, 'PLAN: CAST ' + tip.cast + 'm + SHADOW ' + tip.shadow + 'm = TIP ' + tip.tip + 'm',
-    565, 98, 19, '#ffffff', 'center');
+    571, 95, 18, '#ffffff', 'center');
   text(ctx, 'Fish strike the shadow · BEST ' + best.label + ' EV ' + best.ev,
-    565, 124, 15, '#ffd166', 'center');
+    571, 119, 14, '#ffd166', 'center');
 }
 export function drawForecast(ctx, rows){
   const labels = ['NOW', 'NEXT', 'THEN'];
   const line = rows.map((row, i) => labels[i] + ' ' + row.label + ' '
     + row.shadow + 'm').join('  ·  ');
-  panel(ctx, 332, 148, 378, 30, 0.8);
-  text(ctx, 'SHADOW  ' + line, 521, 164, 12.5, '#f3d9a4', 'center');
+  panel(ctx, 382, 140, 368, 27, 0.76);
+  text(ctx, 'SHADOW  ' + line, 566, 155, 11.5, '#f3d9a4', 'center');
 }
 export function drawMoveButtons(ctx, moves, buttons){
   const labels = { cast:'CAST NOW', wait:'WAIT 1H', move:'MOVE SPOT', swap:'SWAP LURE' };

@@ -88,7 +88,7 @@ function drawForegroundReeds(ctx, time, weather){
   const lean=(side?-1:1)*(26+i*9)
    +Math.sin(time*(1.2+gust)+i*1.7+side*3)*reeds.amp*60*(1+gust)
    +(weather?.lean||0)*18;
-  ctx.strokeStyle=`rgba(22,46,32,${0.34+i*0.05})`;
+  ctx.strokeStyle=`rgba(22,46,32,${0.24+i*0.04})`;
   ctx.lineWidth=8-i; ctx.beginPath(); ctx.moveTo(baseX,650);
   ctx.quadraticCurveTo(baseX+lean*0.4,470,baseX+lean,292+i*27); ctx.stroke();
   ctx.strokeStyle=`rgba(255,216,160,${reeds.rim})`; ctx.lineWidth=2;
