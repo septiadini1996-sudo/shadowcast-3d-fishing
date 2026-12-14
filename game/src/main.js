@@ -27,31 +27,18 @@ function render(){buttons=[];
  draw(ctx,state,buttons);}
 function act(action){ensureAudio(state);const sound=applyAction(state,action);
  if(sound)cue(sound,state);render();}
-canvas.addEventListener('pointerdown', event => {
-  const rect = canvas.getBoundingClientRect();
-  const x = (event.clientX - rect.left) * 1024 / rect.width;
-  const y = (event.clientY - rect.top) * 640 / rect.height;
-  const hit = [...buttons].reverse().find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
-  if (hit) act(hit.action);
-});
-window.addEventListener('keydown', event => {
-  const key = event.key.toLowerCase();
-  if (key === ' '){
-    event.preventDefault();
-    if (state.phase === 'bite') act('hook');
-    else if (state.phase === 'fight') act('reel');
-    else if (state.phase === 'menu') act('start');
-    else if (state.phase === 'plan') act('cast');
-  }
-  if (key === 'e' && state.phase === 'fight') act('ease');
-  if (key === 'w' && state.phase === 'plan') act('wait');
-  if (key === 'm' && state.phase === 'plan') act('move');
-  if (key === 's' && state.phase === 'plan') act('swap');
-  if (key === 'c') act('codex');
-  if (key === 'l') act('ledger');
-  if (key === 'enter' && state.phase === 'ledger') act('next-day');
-  if (key === 'escape') act('menu');
-});
+canvas.addEventListener('pointerdown',event=>{
+ const r=canvas.getBoundingClientRect();
+ const x=(event.clientX-r.left)*1024/r.width,y=(event.clientY-r.top)*640/r.height;
+ const hit=[...buttons].reverse().find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+ if(hit)act(hit.action);});
+window.addEventListener('keydown',event=>{const key=event.key.toLowerCase();
+ if(key===' '){event.preventDefault();
+  act({bite:'hook',fight:'reel',menu:'start',plan:'cast'}[state.phase]||'noop');}
+ const keys={e:['fight','ease'],w:['plan','wait'],m:['plan','move'],s:['plan','swap'],
+  c:[null,'codex'],l:[null,'ledger'],enter:['ledger','next-day'],escape:[null,'menu']};
+ const found=keys[key];
+ if(found&&(!found[0]||state.phase===found[0]))act(found[1]);});
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  if(!shot){state.time+=dt;tickBite(state,dt);render();}requestAnimationFrame(frame);}
