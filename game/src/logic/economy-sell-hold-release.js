@@ -1,8 +1,6 @@
 import { hourAt, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { applySystem, ruleById } from '../systems/all-systems-registry.js';
-// Sell now, hold for the dusk buyer, or release for journal honour. Price is
-// catalogue base x form x hour x spot x weather, so weather and spot rules
-// move real gold. One dusk bonus, never two.
+// Price = base x form x hour x spot x weather. One dusk bonus, never two.
 export function priceCatch(catchRow, hour, spot, weather){
   const weatherPrice = weather ? weather.price : 1;
   return Math.round(catchRow.base * catchRow.formPrice

@@ -7,8 +7,7 @@ import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
 import { hookWindow, strikeRing } from '../logic/hook-window-and-rings.js';
 import { priceCatch } from '../logic/economy-sell-hold-release.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
-// Frame 1: the mythic strikes the shadow tip while the PLAN prices the next
-// cast. Caught 2 / day 18: the +210 is pending, not yet in the ledger.
+// Frame 1: mythic at the shadow tip, +210 pending, PLAN priced.
 export function drawCover(ctx, state, buttons){
   const { tip } = drawLake(ctx, state, 'fight');
   const moves = planMoves(state);

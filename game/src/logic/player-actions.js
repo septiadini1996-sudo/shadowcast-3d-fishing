@@ -3,15 +3,14 @@ import { shadowTip } from './shadow-length-from-sun.js';
 import { speciesAtTip, formAtTip, weightFor } from './species-at-the-shadow-tip.js';
 import { judgeHook, junkOnFailedCast, strikeRing, hookWindow, ringAtPhase,
   hookOffsetMs } from './hook-window-and-rings.js';
-import { staminaFor, fightStep } from './fight-tension-and-stamina.js';
+import { staminaFor, safeZone, fightStep } from './fight-tension-and-stamina.js';
 import { settleCatch, sellHeldAtDusk } from './economy-sell-hold-release.js';
 import { CAST_MINUTES } from './plan-four-moves-with-ev.js';
 import { SPOTS } from '../data/spots-24-shadow-water.js';
 import { LURES } from '../data/lures-48-silhouettes.js';
 import { weatherAt, FIRST_HOUR, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { gearById, gearTotals, baitByKey } from '../data/baits-gear-and-shop.js';
-// Every button does real work: casts eat stocked bait and spend minutes,
-// hook timing is judged from the live ring phase, gear is owned once.
+// Casts eat bait and minutes; hooks judge live ring phase; gear owned once.
 function advanceMinutes(state, minutes){
   state.minute += minutes;
   while (state.minute >= 60){ state.minute -= 60; state.hour += 1; }
@@ -91,7 +90,9 @@ export function applyAction(state, action){
       return 'splash';
     }
     const stamina = staminaFor(state.pending.species, state.pending.form);
-    state.fight = { stamina, maxStamina:stamina, tension:30, distance:9.7,
+    const rarity = state.pending.species.rarity, safe = safeZone(rarity);
+    state.fight = { stamina, maxStamina:stamina, rarity,
+      tension:(safe.low + safe.high) / 2, distance:9.7,
       zone:'SAFE', done:false, snapped:false };
     state.phase = 'fight';
     state.message = verdict.why + ' (' + state.lastHookOffsetMs + 'ms)!';

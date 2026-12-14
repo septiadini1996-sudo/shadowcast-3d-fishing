@@ -9,7 +9,7 @@ import { shadowTip, shadowLength } from '../logic/shadow-length-from-sun.js';
 import { planMoves, forecastRows, expectedGold } from '../logic/plan-four-moves-with-ev.js';
 import { hookWindow, judgeHook, strikeRing, junkOnFailedCast, ringAtPhase,
   hookOffsetMs, RING_PERIOD_MS } from '../logic/hook-window-and-rings.js';
-import { staminaFor, tensionZone, fightStep } from '../logic/fight-tension-and-stamina.js';
+import { staminaFor, safeZone, tensionZone, fightStep } from '../logic/fight-tension-and-stamina.js';
 import { priceCatch, settleCatch, sellHeldAtDusk } from '../logic/economy-sell-hold-release.js';
 import { applyAction, tickBite } from '../logic/player-actions.js';
 import { makeRng } from '../core/seeded-rng.js';
@@ -56,6 +56,13 @@ check('stamina/zones', staminaFor(MYTHIC, FORM_KINDS[0]) === 130
   && staminaFor(MYTHIC, FORM_KINDS[3]) > 130 && tensionZone(30) === 'SAFE'
   && tensionZone(70) === 'CAUTION' && tensionZone(15) === 'CAUTION'
   && tensionZone(95) === 'DANGER' && tensionZone(4) === 'DANGER');
+check('SAFE narrows by rarity', [1,2,3,4,5,6]
+  .map(r => safeZone(r).high - safeZone(r).low).join() === '56,49,42,35,28,22'
+  && safeZone(6).low === 31 && safeZone(6).high === 53
+  && tensionZone(42, 6) === 'SAFE' && tensionZone(30, 6) === 'CAUTION'
+  && tensionZone(20, 1) === 'SAFE' && tensionZone(31, 6) === 'SAFE'
+  && tensionZone(53, 6) === 'SAFE' && snap.fight.tension === 42
+  && snap.fight.rarity === 6 && snap.fight.zone === 'SAFE');
 const rng = makeRng(99);
 let fight = fightStep({ stamina:130, tension:30, distance:9.7 }, 'reel', rng);
 check('reel/ease/gear calm', fight.stamina < 130 && fight.tension > 30

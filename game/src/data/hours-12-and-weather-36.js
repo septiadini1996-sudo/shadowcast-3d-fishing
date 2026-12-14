@@ -1,8 +1,5 @@
 import { ruleById, systemsIn } from '../systems/all-systems-registry.js';
-// 12 lake hours, 07:00-18:00, so the THEN forecast at 18:00 is reachable by
-// waiting. 36 weather turns are the six sky rules crossed with the six wind
-// rules from the weather systems; shadow, window and price all come from
-// those rule files and are read by shadow, hook and price logic.
+// 12 hours 07:00-18:00; 36 weather = 6 skies x 6 winds from system rules.
 const DUSK = ruleById('eco-dusk').bonus;
 const MORNING = ruleById('eco-morning').bonus;
 export const FIRST_HOUR = 7;

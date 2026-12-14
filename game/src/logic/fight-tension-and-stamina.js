@@ -1,17 +1,18 @@
 import { ruleById, applySystem } from '../systems/all-systems-registry.js';
-// The fight: reel drains stamina and climbs tension, ease gives line back.
-// Owned gear tension (rod/line/reel/net) calms every climb and deepens
-// every ease, so shop gear is felt in the hands, not only in the ledger.
+// Reel drains stamina/climbs tension; ease returns line; gear calms both.
 export function staminaFor(species, form){
   const curve = ruleById('sp-stamina').curve;
   return Math.round((18 + species.rarity * species.rarity * curve) * form.stamina);
 }
-export function tensionZone(tension){
-  const danger = ruleById('feel-danger');
-  const safe = ruleById('feel-safe');
+export function safeZone(rarity = 3){
+  const [low, high] = ruleById('feel-safe')
+    .zones[Math.min(6, Math.max(1, rarity)) - 1];
+  return { low, high };
+}
+export function tensionZone(tension, rarity = 3){
+  const danger = ruleById('feel-danger'), safe = safeZone(rarity);
   if (tension >= danger.high || tension <= danger.low) return 'DANGER';
-  if (tension >= safe.high || tension <= safe.low) return 'CAUTION';
-  return 'SAFE';
+  return tension < safe.low || tension > safe.high ? 'CAUTION' : 'SAFE';
 }
 export function fightStep(fight, action, rng, gearTension = 0){
   const next = { ...fight };
@@ -32,7 +33,7 @@ export function fightStep(fight, action, rng, gearTension = 0){
   }
   next.tension = Math.max(0, Math.min(100, next.tension));
   next.stamina = Math.max(0, next.stamina);
-  next.zone = tensionZone(next.tension);
+  next.zone = tensionZone(next.tension, fight.rarity);
   next.done = next.stamina <= 0 || next.distance <= 0;
   next.snapped = next.tension >= 100;
   return next;

@@ -21,9 +21,7 @@ export function createState(){
 }
 export function snapshotState(shot){
   const s = createState();
-  // Narrative order: BITE 15:00 (caught 2, day 18) -> COVER 16:00 fighting
-  // the Sturgeon, still caught 2 / day 18, +210 pending -> LEDGER caught 3,
-  // day 228, the same fish sold. Codex reads after the ledger.
+  // BITE 15:00 -> COVER 16:00 (+210 pending) -> LEDGER caught 3, day 228.
   s.caught = 2; s.dayGold = 18; s.purse = 230; s.journal = 12; s.casts = 3;
   s.baitStock.shad = 1;
   s.log = [
@@ -33,8 +31,8 @@ export function snapshotState(shot){
   const sturgeon = speciesByName('Sturgeon');
   s.pending = { species:sturgeon, form:FORM_KINDS[0], name:'Sturgeon',
     weight:11.7, base:sturgeon.price, formPrice:FORM_KINDS[0].price };
-  s.fight = { stamina:130, maxStamina:130, tension:30, distance:9.7,
-    zone:'SAFE', done:false, snapped:false };
+  s.fight = { stamina:130, maxStamina:130, tension:42, distance:9.7,
+    rarity:sturgeon.rarity, zone:'SAFE', done:false, snapped:false };
   s.phase = shot === 2 ? 'bite' : shot === 3 ? 'ledger' : shot === 4 ? 'codex' : 'fight';
   if (shot === 2){ s.hour = 15; s.ring = 3; s.ringPhaseMs = 2125; s.fight = null; }
   if (shot === 3 || shot === 4){

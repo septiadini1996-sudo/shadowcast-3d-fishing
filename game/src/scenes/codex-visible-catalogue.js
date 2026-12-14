@@ -5,8 +5,7 @@ import { drawFish } from '../world3d/fish-mesh-leaping.js';
 import { SPECIES } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
 import { LURE_SHAPES } from '../data/lures-48-silhouettes.js';
-// Frame 4: the catalogue shown, not counted. Fish wear rotating forms so
-// Plain/Bright/Old/Shadow read differently; modifier lines price the rest.
+// Frame 4: catalogue shown with rotating forms and modifier lines.
 export function drawCodex(ctx, state, buttons){
   drawLake(ctx, state, 'calm');
   ctx.save(); ctx.fillStyle = 'rgba(14,18,32,0.52)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();

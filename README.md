@@ -25,7 +25,8 @@ is eaten from your stocked tin.
 - PLAN before commit: four moves priced in expected gold from the forecast,
   bait stock, travel minutes and strike chance; THEN is reachable at 18:00
 - Real-time ring hook judged by millisecond offset, reel/ease fight calmed
-  by owned gear, tension gauge DANGER-CAUTION-SAFE-CAUTION-DANGER
+  by owned gear; tension gauge DANGER-CAUTION-SAFE-CAUTION-DANGER, with the
+  green SAFE zone narrowing by fish rarity (16-72 at one star, 31-53 mythic)
 - Bait tin, gear owned once, sell/hold/release, ledger and tackle shop
 - Failed casts can hook an OLD SANDAL or LAKE WEED for +0 gold
 - 120 one-task system rules under `game/src/systems/` are the rule table:

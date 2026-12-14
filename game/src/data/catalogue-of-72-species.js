@@ -5,9 +5,7 @@ import { NIGHT_SPECIES } from './species-night.js';
 import { RARE_SPECIES } from './species-rare.js';
 import { MARSH_SPECIES } from './species-marsh.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// The 72 species. Habitat depth/count come from the species system rules and
-// bias where each family rises; hue and favourite bait ride into the mesh
-// and the hook window.
+// 72 species; habitat rules bias depth, hue and favourite bait.
 const HABITATS = [
   ['Shallows','sp-shallows',SHALLOW_SPECIES], ['River Mouth','sp-river',RIVER_SPECIES],
   ['Deep Basin','sp-deep',DEEP_SPECIES], ['Night Water','sp-night',NIGHT_SPECIES],

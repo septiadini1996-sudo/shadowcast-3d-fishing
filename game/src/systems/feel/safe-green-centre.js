@@ -1,6 +1,7 @@
-// Feel: SAFE is the green centre the hands aim for, 22-62 on the gauge,
-// with CAUTION and DANGER mirrored on both sides.
-export const rule = { id:'feel-safe', label:'Safe green centre', low:22, high:62 };
+// Feel: green SAFE narrows as rarity rises; mythic hands get 31-53.
+export const rule = { id:'feel-safe', label:'Safe green centre',
+  zones:[[16,72],[19,68],[22,64],[25,60],[28,56],[31,53]] };
 export function apply(ctx){
-  return { ...ctx, note:ctx.tension >= rule.low && ctx.tension <= rule.high ? 'SAFE' : 'edge' };
+  const z = rule.zones[Math.min(6, Math.max(1, ctx.rarity || 3)) - 1];
+  return { ...ctx, safe:z, note:ctx.tension >= z[0] && ctx.tension <= z[1] ? 'SAFE' : 'edge' };
 }
