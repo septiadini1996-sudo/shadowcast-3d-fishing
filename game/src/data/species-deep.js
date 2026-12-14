@@ -1,4 +1,3 @@
-// Twelve deep-basin species; only a long shadow tip reaches their water.
 export const DEEP_SPECIES = [
   ['Basin Zander',4,22,'minnow',58,230],['Arctic Char',4,24,'fly',64,12],
   ['Whitefish Deep',3,20,'fly',38,200],['Lake Trout',4,25,'minnow',70,160],

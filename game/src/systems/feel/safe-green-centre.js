@@ -1,4 +1,3 @@
-// Feel: green SAFE narrows as rarity rises; mythic hands get 31-53.
 export const rule = { id:'feel-safe', label:'Safe green centre',
   zones:[[16,72],[19,68],[22,64],[25,60],[28,56],[31,53]] };
 export function apply(ctx){

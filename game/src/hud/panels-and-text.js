@@ -1,4 +1,3 @@
-// Slim translucent panels that stay out of the water and read at thumbnail size.
 export function panel(ctx, x, y, w, h, alpha = 0.82){
   ctx.save();
   ctx.fillStyle = `rgba(24,30,44,${alpha})`;

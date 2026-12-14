@@ -5,7 +5,6 @@ import { NIGHT_SPECIES } from './species-night.js';
 import { RARE_SPECIES } from './species-rare.js';
 import { MARSH_SPECIES } from './species-marsh.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// 72 species; habitat rules bias depth, hue and favourite bait.
 const HABITATS = [
   ['Shallows','sp-shallows',SHALLOW_SPECIES], ['River Mouth','sp-river',RIVER_SPECIES],
   ['Deep Basin','sp-deep',DEEP_SPECIES], ['Night Water','sp-night',NIGHT_SPECIES],
@@ -16,7 +15,8 @@ export const SPECIES = HABITATS.flatMap(([habitat, ruleId, rows]) => {
   return rows.slice(0, rule.count).map((r, i) => ({
     id:habitat.toLowerCase().replaceAll(' ', '-') + '-' + i,
     name:r[0], rarity:r[1], depth:r[2], bait:r[3], price:r[4], hue:r[5],
-    habitat, habitatDepth:rule.depth,
+    habitat, habitatDepth:rule.depth, body:rule.body, pattern:rule.pattern,
+    sat:rule.sat, light:rule.light,
   }));
 });
 export const MYTHIC = SPECIES.find(s => s.rarity === ruleById('feel-mythic').stars);

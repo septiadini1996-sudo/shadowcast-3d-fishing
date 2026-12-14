@@ -1,8 +1,5 @@
 import { baitByKey } from '../data/baits-gear-and-shop.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// Reading the rings in real time: the ring phase advances millisecond by
-// millisecond, each ring owns an 850ms segment, and HOOK is judged by the
-// signed offset from the strike ring's centre against the printed window.
 export const RING_PERIOD_MS = 850;
 export function strikeRing(species){
   if (species.depth >= ruleById('dec-ring3').depth) return 3;

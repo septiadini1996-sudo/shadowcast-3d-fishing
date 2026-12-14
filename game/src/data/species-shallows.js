@@ -1,4 +1,3 @@
-// Twelve shallow-water species: name, rarity stars, shadow-tip depth, favourite bait, base gold, hue.
 export const SHALLOW_SPECIES = [
   ['Silver Roach',1,4,'worm',6,205],['Golden Rudd',1,5,'worm',7,42],
   ['Reed Perch',1,6,'minnow',8,96],['Pond Bream',2,7,'corn',11,48],

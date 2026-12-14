@@ -1,4 +1,3 @@
-// Synthesized lake ambience and cues; starts on first interaction, toggleable.
 let ctx = null;
 let master = null;
 export function ensureAudio(state){

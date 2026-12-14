@@ -8,24 +8,24 @@ import { drawBoatBow } from '../world3d/boat-bow-foreground.js';
 import { drawRodAndLine } from '../world3d/rod-reel-and-line.js';
 import { shadowTip } from '../logic/shadow-length-from-sun.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// First-person lake per moment, warm photographic grade under the HUD.
 export function drawLake(ctx, state, moment){
  const cam=cameraAt(state.time,state.phase);
  drawSky(ctx,state.hour,state.weather); drawBirds(ctx,state.time);
- drawWater(ctx,cam,state.hour,state.time);
- drawPineShore(ctx,cam,state.spot.kind);
+ drawWater(ctx,cam,state.hour,state.time,state.weather,state.spot);
+ drawPineShore(ctx,cam,state.spot);
  const tip=shadowTip(state.hour,state.spot,state.weather,state.lure,state.gearReach);
  const {lure,tipPoint}=drawShadowStrike(ctx,cam,tip,state.time,
-  moment==='bite'?state.ring:3);
- drawReedsAndLilies(ctx,cam,state.time,state.spot.kind);
- const lurePx=drawLure(ctx,cam,lure,state.lure);
+  moment==='bite'?state.ring:3,state.weather);
+ drawReedsAndLilies(ctx,cam,state.time,state.spot,state.weather);
+ const lurePx=drawLure(ctx,cam,lure,state.lure,state.time);
  const tipPx=project(cam,tipPoint.x,0,tipPoint.z); tipPx.y+=14;
  let target=lurePx;
  if(moment==='fight'&&state.pending){
   const fishX=tipPx.x+22, fishY=tipPx.y-102+Math.sin(state.time*2.1)*10;
   drawFishShadow(ctx,fishX-6,tipPx.y+12,104);
-  for(let slice=0;slice<7;slice++){ // sliced ripple reflection
-   ctx.save(); ctx.globalAlpha=0.34-slice*0.038;
+  const reflect=ruleById('world-fish').reflect;
+  for(let slice=0;slice<7;slice++){
+   ctx.save(); ctx.globalAlpha=reflect-slice*0.038;
    ctx.beginPath(); ctx.rect(fishX-190,tipPx.y+14+slice*11,380,11); ctx.clip();
    ctx.translate(fishX+Math.sin(state.time*2.4+slice*1.6)*(2+slice*1.6),tipPx.y+16);
    ctx.scale(1,-0.36); ctx.translate(-fishX,-(tipPx.y+16));
@@ -52,32 +52,39 @@ export function drawLake(ctx, state, moment){
  drawBoatBow(ctx,state.time);
  drawRodAndLine(ctx,target,
   moment==='fight'&&state.fight?state.fight.tension:22,state.time);
- drawForegroundReeds(ctx,state.time); grade(ctx,state.hour);
+ drawForegroundReeds(ctx,state.time,state.weather);
+ grade(ctx,state.hour,state.weather);
  return {tip,tipPx,lurePx};
 }
-function grade(ctx, hour){
+function grade(ctx, hour, weather){
+ const mood=ruleById('world-golden'), light=weather?.light??0.82;
  ctx.save();
  if(hour>=15){
   const wash=ctx.createLinearGradient(1024,0,0,640);
-  wash.addColorStop(0,`rgba(255,176,102,${0.05+(hour-15)*0.03})`);
+  wash.addColorStop(0,`rgba(255,176,102,${mood.wash*light+(hour-15)*0.025})`);
   wash.addColorStop(0.55,'#ffb06600'); wash.addColorStop(1,'#18204014');
   ctx.fillStyle=wash; ctx.fillRect(0,0,1024,640);
  }
+ if(light<0.75){ ctx.fillStyle=`rgba(42,54,78,${(0.75-light)*0.32})`;
+  ctx.fillRect(0,0,1024,640); }
  const vig=ctx.createRadialGradient(512,310,300,512,320,760);
- vig.addColorStop(0,'#0a0e1c00'); vig.addColorStop(1,'#0a0e1c57');
+ vig.addColorStop(0,'#0a0e1c00');
+ vig.addColorStop(1,`rgba(10,14,28,${mood.vignette})`);
  ctx.fillStyle=vig; ctx.fillRect(0,0,1024,640); ctx.restore();
 }
-function drawForegroundReeds(ctx, time){
- const sway=ruleById('feel-reeds').amp;
+function drawForegroundReeds(ctx, time, weather){
+ const reeds=ruleById('feel-reeds'), gust=weather?.gust||0;
  ctx.save(); ctx.lineCap='round';
- ctx.shadowColor='#142c20cc'; ctx.shadowBlur=7;
+ ctx.shadowColor='#142c20cc'; ctx.shadowBlur=reeds.blur;
  for(const side of [0,1]) for(let i=0;i<7;i++){
   const baseX=side?1024-i*14:i*14;
-  const lean=(side?-1:1)*(30+i*10)+Math.sin(time*1.2+i*1.7+side*3)*sway*60;
+  const lean=(side?-1:1)*(30+i*10)
+   +Math.sin(time*(1.2+gust)+i*1.7+side*3)*reeds.amp*60*(1+gust)
+   +(weather?.lean||0)*18;
   ctx.strokeStyle=`rgba(22,46,32,${0.4+i*0.05})`;
   ctx.lineWidth=10-i; ctx.beginPath(); ctx.moveTo(baseX,650);
   ctx.quadraticCurveTo(baseX+lean*0.4,470,baseX+lean,292+i*27); ctx.stroke();
-  ctx.strokeStyle='#ffd8a047'; ctx.lineWidth=2;
+  ctx.strokeStyle=`rgba(255,216,160,${reeds.rim})`; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(baseX+3,650);
   ctx.quadraticCurveTo(baseX+lean*0.4+3,470,baseX+lean+3,292+i*27); ctx.stroke();
   if(i%2===0){

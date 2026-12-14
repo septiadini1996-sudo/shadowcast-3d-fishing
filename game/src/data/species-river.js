@@ -1,4 +1,3 @@
-// Twelve river-mouth species that rise where the current bends the shadow.
 export const RIVER_SPECIES = [
   ['Current Barbel',3,14,'worm',30,28],['Stone Loach',1,7,'worm',6,60],
   ['Rapids Trout',3,12,'fly',28,150],['Grey Mullet',2,10,'corn',16,200],

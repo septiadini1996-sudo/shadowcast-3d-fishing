@@ -1,4 +1,3 @@
-// Deterministic seeded random so replays and screenshots are identical.
 export function makeRng(seed){
   let s = (seed >>> 0) || 1;
   return function next(){

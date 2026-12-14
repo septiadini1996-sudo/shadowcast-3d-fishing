@@ -1,5 +1,4 @@
 import { project } from './first-person-camera.js';
-// Painter-sorted low-poly polygons: far water first, boat bow last.
 export function poly(ctx, cam, points, fill, alpha = 1){
   const pts = points.map(p => project(cam, p[0], p[1], p[2]));
   ctx.save();

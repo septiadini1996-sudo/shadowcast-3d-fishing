@@ -1,7 +1,6 @@
 import { drawLake } from './lake-first-person-scene.js';
 import { panel, text } from '../hud/panels-and-text.js';
 import { drawSoundButton, drawCatalogueStrip } from '../hud/top-bar-and-counter.js';
-// Full main menu over the living lake; the game stays visible behind it.
 export function drawMenu(ctx, state, buttons){
   drawLake(ctx, state, 'fight');
   ctx.save(); ctx.fillStyle = 'rgba(14,18,32,0.34)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();

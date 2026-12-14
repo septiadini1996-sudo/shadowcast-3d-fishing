@@ -5,8 +5,7 @@ import { drawFish } from '../world3d/fish-mesh-leaping.js';
 import { speciesByName } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
 import { BAITS, GEAR } from '../data/baits-gear-and-shop.js';
-// Frame 3: the day weighed and priced, tackle shop beside the ledger. Gear
-// is owned once, bait is stocked and rebought, purse and tin carry over.
+import { ruleById } from '../systems/all-systems-registry.js';
 export function drawLedger(ctx, state, buttons){
   drawLake(ctx, state, 'calm');
   ctx.save(); ctx.fillStyle = 'rgba(16,20,34,0.45)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();
@@ -41,7 +40,7 @@ export function drawLedger(ctx, state, buttons){
   text(ctx, 'bait tin: ' + BAITS.map(b => b.key + ' x' + (state.baitStock[b.key] || 0)).join(' · '),
     640, 298, 13.5, '#6d5638');
   text(ctx, 'TACKLE SHOP · gear owned once', 640, 328, 16, '#8a4a30');
-  const stock = [GEAR[1], GEAR[3], GEAR[4]];
+  const stock = [GEAR[1], GEAR[3], GEAR[4]].slice(0, ruleById('eco-ledger').shopRows);
   stock.forEach((item, i) => {
     const y = 356 + i * 42;
     const owned = state.ownedGear.includes(item.id);
@@ -49,19 +48,21 @@ export function drawLedger(ctx, state, buttons){
     buttons.push(b);
     ctx.save(); ctx.fillStyle = owned ? '#d8e6c8' : '#efe0c2';
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.restore();
-    text(ctx, item.name + '  reach +' + item.reach + ' tension ' + item.tension,
-      b.x + 12, y + 1, 14.5, '#2c2119');
+    text(ctx, item.name + '  r+' + item.reach + ' tension ' + item.tension
+      + (item.drag < 1 ? ' drag ' + item.drag : '')
+      + (item.redHold ? ' red+' + item.redHold : ''),
+      b.x + 12, y + 1, 14, '#2c2119');
     text(ctx, owned ? 'OWNED' : item.price + 'g', b.x + b.w - 12, y + 1, 15,
       '#8a4a30', 'right');
   });
-  const baitBuys = [BAITS[4], BAITS[0]];
+  const baitBuys = [BAITS[4], BAITS[0]].slice(0, ruleById('eco-shop').baitRows);
   baitBuys.forEach((bait, i) => {
     const b = { x:640 + i * 158, y:472, w:150, h:36, action:'buy-bait:' + bait.key };
     buttons.push(b);
     ctx.save(); ctx.fillStyle = '#f2c9c0';
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.restore();
-    text(ctx, '+ ' + bait.label + ' ' + bait.price + 'g', b.x + b.w / 2, b.y + 19,
-      14, '#2c2119', 'center');
+    text(ctx, '+ ' + bait.label + ' ' + bait.price + 'g +' + bait.window + 'ms',
+      b.x + b.w / 2, b.y + 19, 13, '#2c2119', 'center');
   });
   if (state.shopNote){
     text(ctx, state.shopNote, 640, 526, 13.5, '#8a4a30');

@@ -1,5 +1,4 @@
 import { panel, text } from './panels-and-text.js';
-// The decision printed before commit: best move large, forecast beside it.
 export function drawPlanBanner(ctx, state, tip, moves){
   const best = moves.find(m => m.best) || moves[0];
   panel(ctx, 342, 76, 446, 66, 0.88);
@@ -9,7 +8,6 @@ export function drawPlanBanner(ctx, state, tip, moves){
     565, 124, 15, '#ffd166', 'center');
 }
 export function drawForecast(ctx, rows){
-  // One slim strip under the PLAN banner: shadow now, next hour, then.
   const labels = ['NOW', 'NEXT', 'THEN'];
   const line = rows.map((row, i) => labels[i] + ' ' + row.label + ' '
     + row.shadow + 'm').join('  ·  ');

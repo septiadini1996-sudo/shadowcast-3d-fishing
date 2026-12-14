@@ -5,11 +5,7 @@ import { LURES } from '../data/lures-48-silhouettes.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
 import { hourAt, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { ruleById, applySystem } from '../systems/all-systems-registry.js';
-// PLAN before commit: four moves priced from the same forecast. EV is mean
-// near-depth catalogue price x hour/spot/weather price x strike chance,
-// minus real costs: bait eaten, travel/swap gold and minutes, and the
-// fishing time a wait burns. No flat penalty anywhere.
-export const CAST_MINUTES = 20;
+export const CAST_MINUTES = ruleById('dec-cast').minutes;
 export function strikeChance(tip){
   return Math.max(0.35, 0.95 - Math.max(0, tip.depth - 24) * 0.05
     - Math.max(0, 12 - tip.depth) * 0.02);
@@ -30,12 +26,11 @@ export function planMoves(state){
   const laterHour = Math.min(LAST_HOUR, state.hour + ruleById('dec-wait').hours);
   const later = shadowTip(laterHour, state.spot, state.weather, state.lure, state.gearReach);
   const laterEv = expectedGold(later, laterHour, state.spot, state.weather, baitKey);
-  // Waiting burns an hour that could hold casts; with one bait left it
-  // instead preserves that bait for deeper water, so time cost fades.
   const timeCost = baitLeft <= 1 ? 0 : Math.round(castEv * CAST_MINUTES / 60);
-  const movedSpot = SPOTS[(SPOTS.indexOf(state.spot) + 5) % SPOTS.length];
+  const moveRule = ruleById('dec-move'), swapRule = ruleById('dec-swap');
+  const movedSpot = SPOTS[(SPOTS.indexOf(state.spot) + moveRule.step) % SPOTS.length];
   const moved = shadowTip(state.hour, movedSpot, state.weather, state.lure, state.gearReach);
-  const swapLure = LURES[(LURES.indexOf(state.lure) + 13) % LURES.length];
+  const swapLure = LURES[(LURES.indexOf(state.lure) + swapRule.step) % LURES.length];
   const swapped = shadowTip(state.hour, state.spot, state.weather, swapLure, state.gearReach);
   const ctx = ev => ({ shadow:0, depth:0, window:0, ev, tension:30, stamina:0 });
   const moves = [
@@ -47,12 +42,12 @@ export function planMoves(state){
     { key:'move', label:'MOVE SPOT', tip:moved,
       ev:applySystem('dec-move', ctx(
         expectedGold(moved, state.hour, movedSpot, state.weather, baitKey)
-        - Math.round(castEv * 20 / 60))).ev,
+        - Math.round(castEv * moveRule.minutes / 60))).ev,
       note:movedSpot.name },
     { key:'swap', label:'SWAP LURE', tip:swapped,
       ev:applySystem('dec-swap', ctx(
         expectedGold(swapped, state.hour, state.spot, state.weather, baitKey)
-        - Math.round(castEv * 10 / 60))).ev,
+        - Math.round(castEv * swapRule.minutes / 60))).ev,
       note:swapLure.name },
   ];
   moves.sort((a, b) => b.ev - a.ev);

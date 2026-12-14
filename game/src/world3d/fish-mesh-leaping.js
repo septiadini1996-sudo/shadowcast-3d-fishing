@@ -1,24 +1,26 @@
 import { ruleById } from '../systems/all-systems-registry.js';
-// Leaping fish: snout, barbels, heterocercal tail, scutes, wet specular.
 export function drawFish(ctx, x, y, size, species, angle, time, form){
- const tint=form?form.tint:0, S=size;
+ const tint=form?form.tint:0, S=size, bodyShape=species?.body||[1,1,1,1];
  const hue=((species?species.hue:210)+tint+360)%360;
+ const sat=species?.sat||36, light=species?.light||0;
  const mythic=species&&species.rarity>=6&&!tint;
- const back=mythic?'#2e3a2c':`hsl(${hue} 36% 21%)`;
- const flank=mythic?'#4c5c44':`hsl(${hue} 38% 35%)`;
- const low=mythic?'#7d8c6c':`hsl(${hue} 36% 52%)`;
- const belly=mythic?'#e3e6cf':`hsl(${hue} 42% 77%)`;
- const fin=mythic?'#58644ae0':`hsla(${(hue+16)%360} 42% 29% / 0.88)`;
- const finL=mythic?'#9cac84cc':`hsla(${(hue+16)%360} 44% 50% / 0.8)`;
+ const back=mythic?'#2e3a2c':`hsl(${hue} ${sat}% ${21+light}%)`;
+ const flank=mythic?'#4c5c44':`hsl(${hue} ${sat+2}% ${35+light}%)`;
+ const low=mythic?'#7d8c6c':`hsl(${hue} ${sat}% ${52+light}%)`;
+ const belly=mythic?'#e3e6cf':`hsl(${hue} ${sat+6}% ${77+light}%)`;
+ const fin=mythic?'#58644ae0':`hsla(${(hue+16)%360} ${sat+6}% ${29+light}% / 0.88)`;
+ const finL=mythic?'#9cac84cc':`hsla(${(hue+16)%360} ${sat+8}% ${50+light}% / 0.8)`;
  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
- ctx.scale(1,form?form.bulk:1);
- const rate=ruleById('feel-wag').rate;
- const wag=Math.sin(time*rate)*S*0.07, bend=Math.sin(time*rate+0.7)*S*0.04;
- ctx.fillStyle=fin; ctx.beginPath(); // heterocercal tail
+ ctx.scale(bodyShape[0],bodyShape[1]*(form?form.bulk:1));
+ const wagRule=ruleById('feel-wag');
+ const wag=Math.sin(time*wagRule.rate)*S*wagRule.amp*bodyShape[2];
+ const bend=Math.sin(time*wagRule.rate+0.7)*S*wagRule.bend;
+ const tail=bodyShape[2];
+ ctx.fillStyle=fin; ctx.beginPath();
  ctx.moveTo(-S*0.9,wag*0.5);
- ctx.quadraticCurveTo(-S*1.24,-S*0.34+wag,-S*1.52,-S*0.58+wag);
- ctx.quadraticCurveTo(-S*1.3,-S*0.16+wag,-S*1.26,wag);
- ctx.quadraticCurveTo(-S*1.2,S*0.18+wag,-S*1.34,S*0.4+wag);
+ ctx.quadraticCurveTo(-S*(0.9+0.34*tail),-S*0.34*tail+wag,-S*(0.9+0.62*tail),-S*0.58*tail+wag);
+ ctx.quadraticCurveTo(-S*(0.9+0.4*tail),-S*0.16+wag,-S*(0.9+0.36*tail),wag);
+ ctx.quadraticCurveTo(-S*(0.9+0.3*tail),S*0.18+wag,-S*(0.9+0.44*tail),S*0.4*tail+wag);
  ctx.quadraticCurveTo(-S*1.12,S*0.24+wag,-S*0.9,S*0.1+wag*0.5);
  ctx.closePath(); ctx.fill();
  ctx.strokeStyle='#18241c66'; ctx.lineWidth=Math.max(1,S*0.016);
@@ -45,11 +47,16 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
  grad.addColorStop(1,mythic?'#f2f0dc':`hsl(${hue} 46% 86%)`);
  body(); ctx.fillStyle=grad; ctx.fill();
  ctx.save(); body(); ctx.clip();
- for(let i=0;i<130;i++){ // mottled skin
-  ctx.fillStyle=i%3?'#14201829':'#f0f4dc21';
-  ctx.beginPath();
-  ctx.ellipse(-S+((i*73)%200)/100*S,-S*0.42+((i*41)%80)/100*S,
-   S*(0.02+(i%5)*0.008),S*0.014,0.4,0,7); ctx.fill();
+ const pattern=species?.pattern||'mottle';
+ for(let i=0;i<130;i++){
+  const px=-S+((i*73)%200)/100*S, py=-S*0.42+((i*41)%80)/100*S;
+  ctx.fillStyle=i%3?'#14201829':'#f0f4dc21'; ctx.beginPath();
+  if(pattern==='bars'&&i<42) ctx.ellipse(-S*0.72+(i%7)*S*0.24,py,S*0.035,S*0.16,0.25,0,7);
+  else if(pattern==='stripe'&&i<36) ctx.ellipse(px,(i%3-1)*S*0.13,S*0.09,S*0.018,0,0,7);
+  else if(pattern==='bands'&&i<48) ctx.ellipse(-S*0.8+(i%8)*S*0.23,py,S*0.05,S*0.13,-0.2,0,7);
+  else if(pattern==='spots'&&i<72) ctx.arc(px,py,S*(0.025+(i%4)*0.008),0,7);
+  else ctx.ellipse(px,py,S*(0.02+(i%5)*0.008),S*0.014,0.4,0,7);
+  ctx.fill();
  }
  const facets=[['#fff0c82e',-0.95,-0.4,-0.3,-0.44,-0.5,0.02,-0.96,0.1],
   ['#ffffff1f',-0.3,-0.44,0.34,-0.42,0.14,0,-0.5,0.02],
@@ -62,20 +69,30 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
   ctx.lineTo(f[5]*S,f[6]*S); ctx.lineTo(f[7]*S,f[8]*S);
   ctx.closePath(); ctx.fill();
  }
+ if(form?.pattern==='flash'){
+  ctx.fillStyle='#fff0be38'; ctx.beginPath();
+  ctx.ellipse(S*0.08,-S*0.12,S*0.82,S*0.2,-0.08,0,7); ctx.fill();
+ }
  if(form&&form.stripes){
-  ctx.strokeStyle=form.key==='bright'?'#fff0bebf':'#121e1a80';
+  ctx.strokeStyle=form.pattern==='flash'?'#fff0bebf':'#121e1a80';
   ctx.lineWidth=Math.max(1.6,S*0.035);
   for(let i=0;i<form.stripes;i++){
    const px=-S*0.55+i*S*0.26;
    ctx.beginPath(); ctx.moveTo(px,-S*0.34);
    ctx.quadraticCurveTo(px+S*0.08,0,px,S*0.34); ctx.stroke();
+   if(form.pattern==='scars'){ ctx.beginPath(); ctx.moveTo(px+S*0.05,-S*0.2);
+    ctx.lineTo(px-S*0.04,S*0.12); ctx.stroke(); }
   }
  }
- if(form&&form.key==='shadow'){
-  ctx.fillStyle='#10182c57'; ctx.fillRect(-S,-S*0.46,S*2.2,S*0.92);
+ if(form?.pattern==='veil'){
+  const veil=ctx.createLinearGradient(-S,0,S,0);
+  veil.addColorStop(0,'#10182c66'); veil.addColorStop(0.65,'#26365c38');
+  veil.addColorStop(1,'#10182c59'); ctx.fillStyle=veil;
+  ctx.fillRect(-S,-S*0.46,S*2.2,S*0.92);
  }
- const shine=form?form.shine:0.35; ctx.lineCap='round';
- ctx.strokeStyle=`rgba(255,246,214,${0.32+shine*0.55})`;
+ const shine=form?form.shine:0.35, rim=ruleById('world-fish').rim;
+ ctx.lineCap='round';
+ ctx.strokeStyle=`rgba(255,246,214,${0.2+shine*0.45+rim*0.22})`;
  ctx.lineWidth=Math.max(2,S*(0.035+shine*0.04));
  ctx.beginPath(); ctx.moveTo(-S*0.78,-S*0.3+bend);
  ctx.quadraticCurveTo(S*0.05,-S*0.47,S*0.86,-S*0.22); ctx.stroke();
@@ -83,9 +100,10 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
  ctx.beginPath(); ctx.moveTo(-S*0.7,S*0.3+bend);
  ctx.quadraticCurveTo(S*0.1,S*0.44,S*0.8,S*0.16); ctx.stroke();
  ctx.restore();
- ctx.fillStyle=fin; ctx.beginPath(); // dorsal fin, set back
+ const finScale=bodyShape[3];
+ ctx.fillStyle=fin; ctx.beginPath();
  ctx.moveTo(-S*0.52,-S*0.34);
- ctx.quadraticCurveTo(-S*0.3,-S*0.66,-S*0.02,-S*0.62);
+ ctx.quadraticCurveTo(-S*0.3,-S*(0.34+0.32*finScale),-S*0.02,-S*(0.34+0.28*finScale));
  ctx.quadraticCurveTo(S*0.1,-S*0.44,S*0.02,-S*0.36);
  ctx.closePath(); ctx.fill();
  ctx.strokeStyle='#14221c73'; ctx.lineWidth=Math.max(1,S*0.016);
@@ -130,7 +148,7 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
  ctx.strokeStyle='#ffe6be66'; ctx.lineWidth=Math.max(1.2,S*0.018);
  ctx.beginPath(); ctx.moveTo(S*0.64,-S*0.32);
  ctx.quadraticCurveTo(S*0.49,0,S*0.64,S*0.28); ctx.stroke();
- for(const [ex,ey,r,c] of [[0.78,-0.15,0.082,'#f4e9c8'],[0.79,-0.15,0.053,'#10151c'],
+ for(const [ex,ey,r,c] of [[0.78,-0.15,0.082,form?.eye||'#f4e9c8'],[0.79,-0.15,0.053,'#10151c'],
    [0.81,-0.18,0.02,'#ffffff']]){
   ctx.fillStyle=c; ctx.beginPath(); ctx.arc(S*ex,S*ey,S*r,0,7); ctx.fill();
  }
@@ -148,7 +166,8 @@ export function drawFish(ctx, x, y, size, species, angle, time, form){
 export function drawFishShadow(ctx, x, y, size){
  ctx.save(); ctx.fillStyle='#0c20306b'; ctx.beginPath();
  ctx.ellipse(x,y,size*1.25,size*0.17,-0.06,0,7); ctx.fill();
- ctx.fillStyle='#ffd6962e'; ctx.beginPath();
+ ctx.fillStyle=`rgba(255,214,150,${ruleById('world-fish').reflect*0.55})`;
+ ctx.beginPath();
  ctx.ellipse(x+size*0.12,y+3,size*0.95,size*0.1,-0.06,0,7); ctx.fill();
  ctx.restore();
 }
@@ -159,17 +178,17 @@ export function drawSplash(ctx, x, y, size, time){
  ctx.quadraticCurveTo(x-size*0.45,y-size*1.05,x,y-size*0.58);
  ctx.quadraticCurveTo(x+size*0.46,y-size*1.1,x+size*0.9,y);
  ctx.quadraticCurveTo(x,y+size*0.18,x-size*0.9,y); ctx.fill();
- const drops=ruleById('feel-splash').drops+6;
+ const splash=ruleById('feel-splash'), drops=splash.drops+6;
  for(let i=0;i<drops;i++){
   const a=-Math.PI*(0.04+i/(drops+1)*0.92);
-  const len=size*(0.38+((i*37)%10)/12)*(0.92+Math.sin(time*6+i)*0.08);
+  const len=size*splash.crown*(0.38+((i*37)%10)/12)*(0.92+Math.sin(time*6+i)*0.08);
   const ex=x+Math.cos(a)*len, ey=y+Math.sin(a)*len*0.8;
   ctx.strokeStyle='#f5fcfcbf'; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke();
   ctx.fillStyle='#fafdfdf2'; ctx.beginPath();
   ctx.arc(ex,ey,2+(i%3),0,7); ctx.fill();
  }
- for(const [r,a] of [[0.95,0.65],[1.32,0.42],[1.7,0.22]]){
+ for(const [r,a] of [[0.95,0.65],[1.32,0.42],[1.7,0.22]].slice(0,splash.rings)){
   ctx.strokeStyle=`rgba(245,252,252,${a})`; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.ellipse(x,y+4,size*r,size*r*0.21,0,0,7); ctx.stroke();
  }

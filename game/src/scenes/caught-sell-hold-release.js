@@ -4,7 +4,6 @@ import { panel, text, stars } from '../hud/panels-and-text.js';
 import { priceCatch } from '../logic/economy-sell-hold-release.js';
 import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
 import { drawPlanBanner, drawForecast, drawMoveButtons } from '../hud/plan-card-and-forecast.js';
-// The catch lands with visible weight, then sell, hold or release decides its fate.
 export function drawCaught(ctx, state, buttons){
   drawLake(ctx, state, 'fight');
   drawTopBar(ctx, state, buttons);

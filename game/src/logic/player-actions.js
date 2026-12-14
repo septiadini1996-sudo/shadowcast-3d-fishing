@@ -10,7 +10,7 @@ import { SPOTS } from '../data/spots-24-shadow-water.js';
 import { LURES } from '../data/lures-48-silhouettes.js';
 import { weatherAt, FIRST_HOUR, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { gearById, gearTotals, baitByKey } from '../data/baits-gear-and-shop.js';
-// Casts eat bait and minutes; hooks judge live ring phase; gear owned once.
+import { ruleById } from '../systems/all-systems-registry.js';
 function advanceMinutes(state, minutes){
   state.minute += minutes;
   while (state.minute >= 60){ state.minute -= 60; state.hour += 1; }
@@ -45,15 +45,15 @@ export function applyAction(state, action){
     return null;
   }
   if (action === 'move' || action === 'swap'){
+    const rule = ruleById(action === 'move' ? 'dec-move' : 'dec-swap');
     if (action === 'move'){
-      state.spot = SPOTS[(SPOTS.indexOf(state.spot) + 5) % SPOTS.length];
+      state.spot = SPOTS[(SPOTS.indexOf(state.spot) + rule.step) % SPOTS.length];
       state.message = 'Moved to ' + state.spot.name + '.';
     } else {
-      state.lure = LURES[(LURES.indexOf(state.lure) + 13) % LURES.length];
+      state.lure = LURES[(LURES.indexOf(state.lure) + rule.step) % LURES.length];
       state.message = 'Tied on ' + state.lure.name + '.';
     }
-    state.phase = 'plan';
-    advanceMinutes(state, action === 'move' ? 20 : 10);
+    state.phase = 'plan'; advanceMinutes(state, rule.minutes);
     return null;
   }
   if (action === 'cast'){
@@ -100,7 +100,7 @@ export function applyAction(state, action){
   }
   if (action === 'reel' || action === 'ease'){
     if (!state.fight) return null;
-    state.fight = fightStep(state.fight, action, rng, state.gearTension);
+    state.fight = fightStep(state.fight, action, rng, gearTotals(state.ownedGear));
     if (state.fight.snapped){
       state.message = 'The line snapped in the red.';
       state.pending = null; state.fight = null; state.phase = 'plan';

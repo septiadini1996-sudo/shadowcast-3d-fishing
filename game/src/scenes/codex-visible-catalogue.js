@@ -4,8 +4,8 @@ import { text, stars } from '../hud/panels-and-text.js';
 import { drawFish } from '../world3d/fish-mesh-leaping.js';
 import { SPECIES } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
-import { LURE_SHAPES } from '../data/lures-48-silhouettes.js';
-// Frame 4: catalogue shown with rotating forms and modifier lines.
+import { LURES, LURE_SHAPES } from '../data/lures-48-silhouettes.js';
+import { drawLure } from '../world3d/shadow-strike-on-water.js';
 export function drawCodex(ctx, state, buttons){
   drawLake(ctx, state, 'calm');
   ctx.save(); ctx.fillStyle = 'rgba(14,18,32,0.52)'; ctx.fillRect(0, 0, 1024, 640); ctx.restore();
@@ -18,7 +18,7 @@ export function drawCodex(ctx, state, buttons){
   text(ctx, 'SHADOW CODEX', 68, 118, 32, '#2c2119');
   text(ctx, '72 species · 288 forms · 48 lures · 24 spots · 12 lake hours 07-18 · 36 weather',
     68, 146, 16.5, '#8a4a30');
-  text(ctx, 'forms price/window: ' + FORM_KINDS.map(f => f.label + ' x'
+  text(ctx, 'forms: ' + FORM_KINDS.map(f => f.label + '/' + f.pattern + ' x'
     + f.price.toFixed(2) + '/' + f.window + 'ms').join(' · ')
     + ' · stamina x1.0-x1.6', 68, 168, 13.5, '#6d5638');
   const page = SPECIES.slice(state.codexPage * 18, state.codexPage * 18 + 18);
@@ -31,13 +31,19 @@ export function drawCodex(ctx, state, buttons){
     drawFish(ctx, x + 44, y + 1, 29, species, 0, state.time + i * 0.7, form);
     text(ctx, species.name, x + 88, y - 9, 16, '#2c2119');
     stars(ctx, x + 88, y + 13, species.rarity, 12);
-    text(ctx, form.label, x + 276, y - 9, 12.5, '#8a4a30', 'right');
-    text(ctx, species.depth + 'm · ' + species.bait + ' · ' + species.price + 'g',
-      x + 276, y + 13, 12.5, '#6d5638', 'right');
+    text(ctx, form.label + '/' + form.pattern, x + 276, y - 9, 12.5, '#8a4a30', 'right');
+    text(ctx, species.habitat + '·' + species.pattern + '·' + species.depth
+      + 'm·' + species.bait + '·' + species.price + 'g',
+      x + 156, y + 13, 10.5, '#6d5638');
   });
-  text(ctx, 'lures reach/window: ' + LURE_SHAPES.map(s => s.label + ' r' + s.reach
-    + '/' + s.window + 'ms ' + s.draws).join(' · '),
-    68, 548, 13.5, '#6d5638');
+  LURE_SHAPES.forEach((shape, i) => {
+    const lure = LURES.find(l => l.shape === shape.key && l.body === 'Ember');
+    const sx = 112 + i * 218, cam = { x:0, y:2.15, focal:560, horizon:252 };
+    drawLure(ctx, cam, { x:(sx - 512) * 10 / 560, y:2.15 - (540 - 266) * 10 / 560, z:10 },
+      lure, state.time);
+    text(ctx, shape.label + ' r' + shape.reach + '/' + shape.window + 'ms '
+      + shape.draws + ' ' + shape.action, sx + 34, 543, 12.5, '#6d5638');
+  });
   const prev = { x:68, y:566, w:150, h:34, action:'codex-prev' };
   const next = { x:806, y:566, w:150, h:34, action:'codex-next' };
   buttons.push(prev, next);
@@ -46,6 +52,7 @@ export function drawCodex(ctx, state, buttons){
     ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); ctx.restore();
     text(ctx, label, b.x + b.w / 2, b.y + 18, 15, '#ffffff', 'center');
   }
-  text(ctx, 'page ' + (state.codexPage + 1) + ' / 4 · weather moves shadow, window and price',
+  text(ctx, 'page ' + (state.codexPage + 1) + ' / 4 · ' + state.weather.name
+    + ' light ' + state.weather.light + ' gust ' + state.weather.gust,
     512, 584, 14.5, '#6d5638', 'center');
 }

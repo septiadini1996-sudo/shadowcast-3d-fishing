@@ -1,6 +1,5 @@
 import { hourAt, LAST_HOUR } from '../data/hours-12-and-weather-36.js';
 import { applySystem, ruleById } from '../systems/all-systems-registry.js';
-// Price = base x form x hour x spot x weather. One dusk bonus, never two.
 export function priceCatch(catchRow, hour, spot, weather){
   const weatherPrice = weather ? weather.price : 1;
   return Math.round(catchRow.base * catchRow.formPrice

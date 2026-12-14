@@ -1,16 +1,16 @@
 import { screenPoly } from './polygon-painter-depth.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// Boat bow: grained deck, hull walls, wet sheen, rod shadow, creel.
 export function drawBoatBow(ctx, time){
- const bob=Math.sin(time*0.9)*ruleById('feel-bob').amp;
- const roll=Math.sin(time*0.65)*2, bow=[548,488+bob+roll];
+ const bobRule=ruleById('feel-bob');
+ const bob=Math.sin(time*0.9)*bobRule.amp;
+ const roll=Math.sin(time*0.65)*bobRule.roll, bow=[548,488+bob+roll];
  screenPoly(ctx,[[-40,640],[238,516+bob],[300,640]],'#3d2317');
  screenPoly(ctx,[[692,640],bow,[760,640]],'#452818');
  const tones=['#8a4f2e','#935834','#7e482a','#9a6038','#774226','#8d5430'];
  for(let i=0;i<6;i++)
   screenPoly(ctx,[[-40+i*122,640],[82+i*122,640],bow],tones[i]);
  ctx.save(); ctx.lineCap='round';
- for(let i=0;i<6;i++) for(let g=0;g<3;g++){ // grain
+ for(let i=0;i<6;i++) for(let g=0;g<3;g++){
   const x0=-18+i*122+g*34;
   ctx.strokeStyle=`rgba(58,32,18,${0.28+g*0.08})`; ctx.lineWidth=1.6;
   ctx.beginPath(); ctx.moveTo(x0,640);
@@ -32,23 +32,24 @@ export function drawBoatBow(ctx, time){
    ctx.beginPath(); ctx.ellipse(kx,ky+bob,r*1.5,r,0.3,0,7); ctx.stroke();
   }
  }
- ctx.fillStyle='#1c120cd9'; // nails
+ ctx.fillStyle='#1c120cd9';
  for(let i=0;i<=6;i++) for(const t of [0.22,0.5,0.78]){
   ctx.beginPath();
   ctx.arc((-40+i*122)+(bow[0]+40-i*122)*t,640+(bow[1]-640)*t,2.6-t,0,7);
   ctx.fill();
  }
  const pool=ctx.createRadialGradient(430,556+bob,20,430,556+bob,340);
- pool.addColorStop(0,'#ffcd8c3d'); pool.addColorStop(1,'#ffcd8c00');
+ pool.addColorStop(0,`rgba(255,205,140,${bobRule.sheen})`);
+ pool.addColorStop(1,'#ffcd8c00');
  ctx.fillStyle=pool; ctx.beginPath();
  ctx.moveTo(-40,640); ctx.lineTo(bow[0],bow[1]); ctx.lineTo(692,640);
  ctx.closePath(); ctx.fill();
- ctx.strokeStyle='#ffe2b447'; // wet sheen streaks
+ ctx.strokeStyle=`rgba(255,226,180,${bobRule.sheen+0.08})`;
  for(let i=0;i<7;i++){
   ctx.lineWidth=2+i*0.5; ctx.beginPath();
   ctx.moveTo(300+i*34,640); ctx.lineTo(bow[0]-30+i*9,bow[1]+12); ctx.stroke();
  }
- ctx.strokeStyle='#1e120c57'; ctx.lineWidth=13; // rod shadow
+ ctx.strokeStyle='#1e120c57'; ctx.lineWidth=13;
  ctx.beginPath(); ctx.moveTo(120,640);
  ctx.quadraticCurveTo(300,560+bob,470,512+bob); ctx.stroke();
  ctx.lineJoin='round';

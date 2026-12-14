@@ -3,8 +3,6 @@ import { drawTopBar, drawCatalogueStrip } from '../hud/top-bar-and-counter.js';
 import { panel, text, chip } from '../hud/panels-and-text.js';
 import { strikeRing, hookWindow, hookOffsetMs } from '../logic/hook-window-and-rings.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
-// Frame 2: the bite reads in the frame. Ring phase moves in real time and
-// the printed window is the exact window HOOK will be judged against.
 export function drawBite(ctx, state, buttons){
   const { tip } = drawLake(ctx, state, 'bite');
   drawTopBar(ctx, state, buttons);

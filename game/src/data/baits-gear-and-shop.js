@@ -1,7 +1,4 @@
 import { ruleById } from '../systems/all-systems-registry.js';
-// Baits and gear. Worm and Silver Shad windows/prices come from their gear
-// system rules; every bait is stocked, eaten on cast and rebought in shop.
-// Gear is owned once: reach/tension come from the gear rule files.
 const worm = ruleById('bait-worm');
 const shad = ruleById('bait-shad');
 export const BAITS = [
@@ -18,19 +15,21 @@ const GEAR_ROWS = [
 ];
 export const GEAR = GEAR_ROWS.map(([id, name, kind]) => {
   const rule = ruleById(id);
-  return { id, name, kind, price:rule.price, reach:rule.reach, tension:rule.tension };
+  return { id, name, kind, price:rule.price, reach:rule.reach, tension:rule.tension,
+    drag:rule.drag ?? 1, redHold:rule.redHold ?? 0, landing:rule.landing ?? 0 };
 });
 export function baitByKey(key){ return BAITS.find(b => b.key === key) || BAITS[0]; }
 export function gearById(id){ return GEAR.find(g => g.id === id) || GEAR[0]; }
-// Owned gear folds into one reach/tension pair; a rod replaces the old rod
-// instead of stacking, line/reel/net add their own calm.
 export function gearTotals(ownedIds){
   let reach = 0, tension = 0, bestRodReach = 0, bestRodTension = 0;
+  let drag = 1, redHold = 0, landing = 0;
   for (const id of ownedIds){
     const item = gearById(id);
+    drag = Math.min(drag, item.drag); redHold += item.redHold; landing += item.landing;
     if (item.kind === 'rod'){
       if (item.reach >= bestRodReach){ bestRodReach = item.reach; bestRodTension = item.tension; }
     } else { reach += item.reach; tension += item.tension; }
   }
-  return { reach:reach + bestRodReach, tension:tension + bestRodTension };
+  return { reach:reach + bestRodReach, tension:tension + bestRodTension,
+    drag, redHold, landing };
 }

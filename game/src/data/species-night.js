@@ -1,4 +1,3 @@
-// Twelve dusk and night species whose price climbs as the light falls.
 export const NIGHT_SPECIES = [
   ['Wels Catfish',5,27,'minnow',110,250],['European Eel',3,16,'worm',36,110],
   ['Black Bream',3,15,'corn',34,240],['Moon Perch',3,14,'minnow',32,255],

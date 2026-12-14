@@ -15,22 +15,31 @@ is eaten from your stocked tin.
 
 ## Catalogue
 
-- 72 species in six habitats, rarity stars 1-5 plus one six-star mythic
-- 288 forms (Plain, Bright, Old, Shadow) differing in price, stamina, hook
-  window and markings in the frame
-- 48 lures: twelve bodies in four silhouettes, each with reach, window,
-  drawn family, flash hue and weight
-- 24 spots that bend, cut or lengthen the shadow, each priced by its rule
-- 12 lake hours moving the sun, 36 weather turns (six skies, six winds)
+- 72 species in six habitats, each habitat with its own body proportions,
+  pattern (bars, stripe, spots, bands, scutes, mottle), saturation and light;
+  rarity stars 1-5 plus one six-star mythic
+- 288 forms (Plain/clean, Bright/flash, Old/scars, Shadow/veil) differing in
+  price, stamina, hook window, markings and eye colour in the frame
+- 48 lures: twelve bodies in four silhouettes (Dart, Frog, Moth, Shad), each
+  with reach, window, drawn family, flash hue, profile, action and sink depth,
+  drawn as distinct silhouettes on the water and in the codex
+- 24 spots that bend, cut or lengthen the shadow, each with cover density,
+  hook-window shift, shore hue and price from its rule
+- 12 lake hours moving the sun, 36 weather turns (six skies, six winds) that
+  change shadow, window, price and the visible sky/water: light, cloud, rain
+  rings, mist, gust and wind lean
 - PLAN before commit: four moves priced in expected gold from the forecast,
   bait stock, travel minutes and strike chance; THEN is reachable at 18:00
 - Real-time ring hook judged by millisecond offset, reel/ease fight calmed
   by owned gear; tension gauge DANGER-CAUTION-SAFE-CAUTION-DANGER, with the
   green SAFE zone narrowing by fish rarity (16-72 at one star, 31-53 mythic)
-- Bait tin, gear owned once, sell/hold/release, ledger and tackle shop
+- Bait tin, gear owned once (rod drag, braid red-hold, net landing all read
+  by the fight), sell/hold/release, ledger and tackle shop
 - Failed casts can hook an OLD SANDAL or LAKE WEED for +0 gold
 - 120 one-task system rules under `game/src/systems/` are the rule table:
-  data, logic and renderer consume them through the registry
+  decision minutes/steps, species bodies, spot cover, weather visuals, gear
+  drag, feel and world renderer parameters are consumed through the registry
+  by data, logic, renderer, scenes and selftest
 
 ## Play
 

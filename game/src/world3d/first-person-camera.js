@@ -1,6 +1,4 @@
 import { ruleById } from '../systems/all-systems-registry.js';
-// First-person camera at the angler's eyes, low over the boat bow. Focal
-// length and eye height come from the world system rules.
 export const CAMERA = { x:0, y:ruleById('world-eyes').height, z:0,
   focal:ruleById('world-project').focal, horizon:252, sway:0 };
 export function cameraAt(time, phase){

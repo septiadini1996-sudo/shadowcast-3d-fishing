@@ -1,13 +1,12 @@
 import { SPECIES } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
-// Fish strike the shadow tip: tip depth, habitat depth, lure silhouette and
-// the bait actually eaten pick the species. No bait, no bait bonus.
+import { ruleById } from '../systems/all-systems-registry.js';
 export function speciesAtTip(tip, lure, baitKey, rng){
   const scored = SPECIES.map(s => {
     let score = Math.abs(s.depth - tip.depth) * 2
       + Math.abs(s.habitatDepth - tip.depth) * 0.35;
-    if (baitKey && s.bait === baitKey) score -= 7;
-    if (s.bait === lure.draws) score -= 4;
+    if (baitKey && s.bait === baitKey) score -= ruleById('dec-bait').score;
+    if (s.bait === lure.draws) score -= ruleById('dec-silhouette').score;
     if (tip.depth >= 26 && s.rarity >= 5) score -= 5;
     if (tip.depth < 14 && s.rarity >= 5) score += 30;
     return { s, score:score + rng() * 3 };

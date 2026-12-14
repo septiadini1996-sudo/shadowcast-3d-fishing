@@ -1,5 +1,4 @@
 import { ruleById } from '../systems/all-systems-registry.js';
-// Bent rod, brass reel, gloved hand and a living line to the fish.
 export function drawRodAndLine(ctx, target, tension, time){
  const grip={x:138,y:648}, bend=30+tension*ruleById('feel-bend').bend;
  const tip={x:442-bend*0.34,y:146+bend*0.3};
@@ -8,15 +7,17 @@ export function drawRodAndLine(ctx, target, tension, time){
   const a=(1-t)*(1-t), b=2*(1-t)*t, c=t*t;
   return {x:a*grip.x+b*mid.x+c*tip.x,y:a*grip.y+b*mid.y+c*tip.y};
  };
+ const rod=ruleById('world-rod');
  ctx.save(); ctx.lineCap='round';
- for(let i=0;i<14;i++){ // tapering blank, warm lit edge
+ for(let i=0;i<14;i++){
   const p=curve(i/14), q=curve((i+1)/14);
-  ctx.strokeStyle='#241a12'; ctx.lineWidth=15-i*0.85;
+  ctx.strokeStyle='#241a12'; ctx.lineWidth=rod.width+2-i*0.85;
   ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
-  ctx.strokeStyle='#ffcd968c'; ctx.lineWidth=Math.max(1.2,4.5-i*0.28);
+  ctx.strokeStyle=`rgba(255,205,150,${rod.rim})`;
+  ctx.lineWidth=Math.max(1.2,4.5-i*0.28);
   ctx.beginPath(); ctx.moveTo(p.x-3,p.y); ctx.lineTo(q.x-2,q.y); ctx.stroke();
  }
- for(const t of [0.34,0.52,0.68,0.82,0.93]){ // guides shrink to tip
+ for(const t of [0.34,0.52,0.68,0.82,0.93].slice(0,rod.guides)){
   const p=curve(t), r=11-t*6.5;
   ctx.strokeStyle='#8a6c3c'; ctx.lineWidth=3.4;
   ctx.beginPath(); ctx.arc(p.x+r*0.7,p.y+r*0.55,r,0,7); ctx.stroke();
@@ -24,7 +25,7 @@ export function drawRodAndLine(ctx, target, tension, time){
   ctx.beginPath(); ctx.arc(p.x+r*0.7,p.y+r*0.55,r,0,7); ctx.stroke();
  }
  const gripTop=curve(0.17);
- ctx.strokeStyle='#c9a86a'; ctx.lineWidth=21; // cork grip
+ ctx.strokeStyle='#c9a86a'; ctx.lineWidth=21;
  ctx.beginPath(); ctx.moveTo(grip.x-6,grip.y); ctx.lineTo(gripTop.x,gripTop.y); ctx.stroke();
  ctx.strokeStyle='#6e4c28a6'; ctx.lineWidth=3;
  for(let i=1;i<5;i++){

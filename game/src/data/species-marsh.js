@@ -1,4 +1,3 @@
-// Twelve marsh and reed-bed species for the cut-shadow spots.
 export const MARSH_SPECIES = [
   ['Reed Roach',1,5,'worm',6,100],['Bog Perch',2,8,'minnow',12,105],
   ['Sphagnum Tench',3,12,'worm',27,85],['Cattail Carp',3,13,'corn',29,50],

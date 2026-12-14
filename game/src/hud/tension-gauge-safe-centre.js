@@ -1,6 +1,5 @@
 import { panel, text } from './panels-and-text.js';
 import { safeZone, tensionZone } from '../logic/fight-tension-and-stamina.js';
-// Gauge edges use the fight logic's rarity safeZone table.
 export function drawTensionGauge(ctx, fight){
   const x = 24, y = 82, w = 296, h = 72;
   panel(ctx, x, y, w, h, 0.86);

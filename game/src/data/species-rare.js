@@ -1,4 +1,3 @@
-// Twelve rare species, ending with the single six-star mythic of the lake.
 export const RARE_SPECIES = [
   ['Golden Tench',4,17,'corn',72,46],['Blue Carp',4,19,'corn',76,215],
   ['Pearl Whitefish',5,24,'fly',92,300],['Crimson Trout',5,23,'fly',95,350],

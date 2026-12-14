@@ -4,8 +4,6 @@ import { weatherAt } from '../data/hours-12-and-weather-36.js';
 import { speciesByName } from '../data/catalogue-of-72-species.js';
 import { FORM_KINDS } from '../data/forms-288-from-72-species.js';
 import { ruleById } from '../systems/all-systems-registry.js';
-// One state object drives play, screenshots and the ledger, so numbers cannot
-// drift. Bait is stocked and eaten, gear is owned once, casts spend minutes.
 export function createState(){
   return {
     phase:'menu', hour:16, minute:0, day:4, seed:20261214, casts:0,
@@ -21,7 +19,6 @@ export function createState(){
 }
 export function snapshotState(shot){
   const s = createState();
-  // BITE 15:00 -> COVER 16:00 (+210 pending) -> LEDGER caught 3, day 228.
   s.caught = 2; s.dayGold = 18; s.purse = 230; s.journal = 12; s.casts = 3;
   s.baitStock.shad = 1;
   s.log = [

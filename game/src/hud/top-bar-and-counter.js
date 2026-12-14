@@ -1,6 +1,5 @@
 import { panel, text, chip } from './panels-and-text.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
-// Title, hour, spot, the one main counter, lure plus bait tin, sound toggle.
 export function drawTopBar(ctx, state, buttons){
   panel(ctx, 14, 12, 996, 54, 0.78);
   text(ctx, 'SHADOWCAST 3D', 28, 40, 24, '#ffd166');
