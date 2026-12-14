@@ -1,12 +1,14 @@
 import { drawLake } from './lake-first-person-scene.js';
 import { drawTopBar, drawCatalogueStrip } from '../hud/top-bar-and-counter.js';
-import { panel, text, stars } from '../hud/panels-and-text.js';
+import { panel, text, stars, rarityCard, rarityBadge } from '../hud/panels-and-text.js';
 import { priceCatch } from '../logic/economy-sell-hold-release.js';
 import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
 import { drawPlanBanner, drawForecast, drawMoveButtons } from '../hud/plan-card-and-forecast.js';
 export function drawCaught(ctx,state,buttons){drawLake(ctx,state,'fight');
  drawTopBar(ctx,state,buttons);const row=state.pending;
- if(row){panel(ctx,262,150,500,150,.92);text(ctx,'LANDED!',512,184,34,'#ffd166','center');
+ if(row){rarityCard(ctx,262,150,500,150,row.species.rarity,true);
+  rarityBadge(ctx,638,162,row.species.rarity);
+  text(ctx,'LANDED!',512,184,34,'#ffd166','center');
   stars(ctx,392,222,row.species.rarity,20);
   text(ctx,row.name.toUpperCase()+' '+row.weight.toFixed(1)+'kg',512,252,25,'#fff','center');
   text(ctx,'worth '+priceCatch(row,state.hour,state.spot,state.weather)

@@ -2,7 +2,7 @@ import { drawLake } from './lake-first-person-scene.js';
 import { drawTopBar, drawCatalogueStrip } from '../hud/top-bar-and-counter.js';
 import { drawTensionGauge, drawStamina } from '../hud/tension-gauge-safe-centre.js';
 import { drawPlanBanner, drawForecast, drawMoveButtons } from '../hud/plan-card-and-forecast.js';
-import { panel, text, stars } from '../hud/panels-and-text.js';
+import { text, stars, rarityCard, rarityStyle } from '../hud/panels-and-text.js';
 import { planMoves, forecastRows } from '../logic/plan-four-moves-with-ev.js';
 import { hookWindow, strikeRing } from '../logic/hook-window-and-rings.js';
 import { priceCatch } from '../logic/economy-sell-hold-release.js';
@@ -14,9 +14,9 @@ export function drawCover(ctx,state,buttons){const {tip}=drawLake(ctx,state,'fig
   const s=state.pending.species;
   const win=hookWindow(s,state.pending.form,state.lure,state.bait,state.weather,tip.windowBonus);
   const gold=priceCatch(state.pending,state.hour,state.spot,state.weather);
-  panel(ctx,614,458,396,58,.86);stars(ctx,628,480,s.rarity,16);
+  rarityCard(ctx,614,458,396,58,s.rarity,true);stars(ctx,628,480,s.rarity,16);
   text(ctx,s.name.toUpperCase()+' '+state.pending.weight.toFixed(1)+'kg · +'+gold+' GOLD',732,480,19,'#fff');
-  text(ctx,'pending · RING '+strikeRing(s)+' · '+baitByKey(state.bait).label
+  text(ctx,rarityStyle(s.rarity).name+' · RING '+strikeRing(s)+' · '+baitByKey(state.bait).label
    +' x'+(state.baitStock[state.bait]||0)+' left · window '+win+'ms',812,504,13.5,'#f3d9a4','center');}
   drawForecast(ctx, forecastRows(state));
   if (state.phase === 'fight'){

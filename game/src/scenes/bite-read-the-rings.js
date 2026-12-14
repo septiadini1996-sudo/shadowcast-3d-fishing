@@ -1,6 +1,6 @@
 import { drawLake } from './lake-first-person-scene.js';
 import { drawTopBar, drawCatalogueStrip } from '../hud/top-bar-and-counter.js';
-import { panel, text, chip } from '../hud/panels-and-text.js';
+import { panel, text, chip, rarityCard, rarityBadge } from '../hud/panels-and-text.js';
 import { strikeRing, hookWindow, hookOffsetMs } from '../logic/hook-window-and-rings.js';
 import { baitByKey } from '../data/baits-gear-and-shop.js';
 export function drawBite(ctx,state,buttons){const {tip}=drawLake(ctx,state,'bite');
@@ -12,7 +12,9 @@ export function drawBite(ctx,state,buttons){const {tip}=drawLake(ctx,state,'bite
  ctx.shadowColor='rgba(255,190,90,0.9)';ctx.shadowBlur=26;ctx.fillStyle='#fff3c4';
  ctx.strokeStyle='rgba(70,45,20,0.85)';ctx.lineWidth=7;
  ctx.strokeText('BITE!',512,178);ctx.fillText('BITE!',512,178);ctx.restore();
-  panel(ctx,242,216,540,58,.88);
+  if (species) rarityBadge(ctx, 842, 96, species.rarity);
+  if (species) rarityCard(ctx,242,216,540,58,species.rarity,true);
+  else panel(ctx,242,216,540,58,.88);
  text(ctx,'READ THE RINGS · HOOK ON RING '+ring,512,238,22,'#fff','center');
  text(ctx,'cast '+tip.cast+'m + shadow '+tip.shadow+'m = tip '+tip.tip
   +'m · window '+win+'ms · offset '+offset+'ms',512,261,15,'#ffd166','center');

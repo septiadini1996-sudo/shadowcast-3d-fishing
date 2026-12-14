@@ -16,9 +16,13 @@ import { makeRng } from '../core/seeded-rng.js';
 import { SYSTEMS, runAllSystems, applySystem } from '../systems/all-systems-registry.js';
 import { WEBGL_LAKE, chooseLakeRenderer } from '../world3d/webgl-lake-renderer.js';
 import { waterEnergy } from '../world3d/fish-mesh-leaping.js';
+import { RARITY_STYLES, rarityStyle } from '../hud/panels-and-text.js';
 const R=[], check=(n,ok)=>R.push([n,Boolean(ok)]), uniq=a=>new Set(a).size;
 check('catalogue',SPECIES.length===72&&FORMS.length===288&&LURES.length===48&&SPOTS.length===24&&LAKE_HOURS.length===12&&WEATHER.length===36);
 check('hours/mythic',LAKE_HOURS[0].hour===7&&LAKE_HOURS[11].hour===18&&MYTHIC.name==='Sturgeon'&&MYTHIC.price===178&&SPECIES.filter(s=>s.rarity===6).length===1);
+check('rarity colours',RARITY_STYLES.length===6
+  &&['name','main','pale'].every(k=>uniq(RARITY_STYLES.map(s=>s[k]))===6)
+  &&rarityStyle(6).name==='MYTHIC'&&SPECIES.every(s=>rarityStyle(s.rarity).main));
 check('forms differ',['price','stamina','window'].every(k=>uniq(FORM_KINDS.map(f=>f[k]))===4)
   &&uniq(FORM_KINDS.map(f=>f.stripes+':'+f.shine))===4
   &&uniq(FORM_KINDS.map(f=>f.pattern+f.eye))===4);
