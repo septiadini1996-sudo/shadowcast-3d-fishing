@@ -15,14 +15,13 @@ export function drawCover(ctx, state, buttons){
   if (state.pending){
     drawStamina(ctx, state.fight, state.pending.species);
     const s = state.pending.species;
-    panel(ctx, 548, 420, 462, 54, 0.9);
-    stars(ctx, 566, 448, s.rarity, 19);
-    text(ctx, s.name.toUpperCase() + ' ' + state.pending.weight.toFixed(1) + 'kg · +210 GOLD',
-      700, 448, 21, '#ffffff');
     const win = hookWindow(s, state.pending.form, state.lure, state.bait, state.weather);
-    panel(ctx, 548, 482, 462, 40, 0.82);
-    text(ctx, 'RING ' + strikeRing(s) + ' STRIKE · Silver Shad bait · window +' + win + 'ms · REEL / EASE',
-      779, 503, 15.5, '#f3d9a4', 'center');
+    panel(ctx, 556, 452, 454, 66, 0.9);
+    stars(ctx, 576, 476, s.rarity, 19);
+    text(ctx, s.name.toUpperCase() + ' ' + state.pending.weight.toFixed(1) + 'kg · +210 GOLD',
+      692, 476, 20, '#ffffff');
+    text(ctx, 'RING ' + strikeRing(s) + ' STRIKE · Silver Shad · window +' + win + 'ms',
+      783, 502, 14.5, '#f3d9a4', 'center');
   }
   drawForecast(ctx, forecastRows(state));
   if (state.phase === 'fight'){

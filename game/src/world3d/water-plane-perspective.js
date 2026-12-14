@@ -1,42 +1,107 @@
-import { poly, line3d } from './polygon-painter-depth.js';
 import { makeRng } from '../core/seeded-rng.js';
-// The lake as a perspective plane: depth bands, sun glitter and moving ripple lanes.
+// Living first-person water: a warm sun lane, broken wavelets and depth-dark glass.
+// No longitudinal grid: every mark is a short horizontal wavelet whose length,
+// thickness and spacing grow toward the camera, so the plane reads as depth.
 export function drawWater(ctx, cam, hour, time){
-  const bands = 26;
-  for (let i = bands - 1; i >= 0; i--){
-    const z0 = 2.2 + Math.pow(i / bands, 1.7) * 58;
-    const z1 = 2.2 + Math.pow((i + 1) / bands, 1.7) * 58;
-    const t = i / bands;
-    const warm = hour >= 15 ? 1 : 0.35;
-    const r = Math.round(58 + t * 120 * warm);
-    const g = Math.round(112 + t * 62);
-    const b = Math.round(128 - t * 18);
-    poly(ctx, cam, [[-46,0,z1],[46,0,z1],[46,0,z0],[-46,0,z0]], `rgb(${r},${g},${b})`);
+  const horizon = cam.horizon + 14;
+  const dusk = hour >= 16;
+  const base = ctx.createLinearGradient(0, horizon, 0, 640);
+  if (dusk){
+    base.addColorStop(0, '#b98a68');
+    base.addColorStop(0.14, '#7d7f6d');
+    base.addColorStop(0.38, '#4a6d6e');
+    base.addColorStop(1, '#27484e');
+  } else {
+    base.addColorStop(0, '#a8c8bd');
+    base.addColorStop(0.2, '#6f9a94');
+    base.addColorStop(0.55, '#47767c');
+    base.addColorStop(1, '#2c525c');
   }
-  for (let lane = -6; lane <= 6; lane++){
-    line3d(ctx, cam, [lane * 1.4, 0.015, 3], [lane * 7.5, 0.015, 58],
-      'rgba(235,248,248,0.06)', 1.2);
+  ctx.save();
+  ctx.fillStyle = base;
+  ctx.fillRect(0, horizon, 1024, 640 - horizon);
+
+  // Broad depth-dark patches drifting under the surface.
+  const rngPatch = makeRng(4242);
+  for (let i = 0; i < 26; i++){
+    const z = 7 + rngPatch() * 48;
+    const y = horizon + (cam.y * cam.focal) / z;
+    const x = (rngPatch() - 0.5) * 1150 + 512;
+    const rx = 90 + rngPatch() * 260 * (18 / z);
+    ctx.fillStyle = `rgba(18,42,52,${0.05 + rngPatch() * 0.08})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, Math.max(3, rx * 0.075), 0, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  // The sun lane: a broken column of warm light under the low sun.
+  const sunX = 150 + (hour - 6) * 62;
+  const lane = ctx.createLinearGradient(0, horizon, 0, 640);
+  lane.addColorStop(0, dusk ? 'rgba(255,190,110,0.3)' : 'rgba(255,240,190,0.18)');
+  lane.addColorStop(1, 'rgba(255,170,90,0)');
+  ctx.fillStyle = lane;
+  ctx.beginPath();
+  ctx.moveTo(sunX - 34, horizon);
+  ctx.lineTo(sunX + 34, horizon);
+  ctx.lineTo(sunX + 230, 640);
+  ctx.lineTo(sunX - 230, 640);
+  ctx.closePath();
+  ctx.fill();
+
+  // Wavelets: hundreds of short broken strokes, denser and longer near camera.
   const rng = makeRng(777);
-  ctx.save(); ctx.lineCap = 'round';
-  for (let i = 0; i < 130; i++){
-    const z = 4 + rng() * 46;
-    const x = (rng() - 0.5) * (10 + z * 1.15);
-    const len = 0.35 + rng() * 1.5;
-    const drift = Math.sin(time * 0.8 + i) * 0.08;
-    const gold = hour >= 15 && Math.abs(x - 4) < 7;
-    line3d(ctx, cam, [x + drift, 0.02, z], [x + len + drift, 0.02, z],
-      gold ? 'rgba(255,205,130,0.75)' : 'rgba(220,240,240,0.4)', Math.max(1, 26 / z));
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 430; i++){
+    const z = 3.2 + Math.pow(rng(), 1.35) * 54;
+    const y = horizon + (cam.y * cam.focal) / z + Math.sin(time * 1.4 + i * 1.7) * (10 / z);
+    if (y > 642) continue;
+    const spread = 240 + z * 26;
+    const x = 512 + (rng() - 0.5) * spread * 2;
+    if (x < -80 || x > 1104) continue;
+    const len = (10 + rng() * 34) * (16 / z);
+    const inLane = Math.abs(x - sunX) < 60 + (640 - y) * 0.42;
+    const warm = dusk && inLane;
+    const alpha = Math.min(0.7, 0.12 + 7 / z) * (0.5 + rng() * 0.5);
+    ctx.strokeStyle = warm
+      ? `rgba(255,${196 + Math.round(rng() * 34)},128,${alpha})`
+      : `rgba(224,242,238,${alpha * 0.72})`;
+    ctx.lineWidth = Math.max(0.8, 30 / z);
+    const wob = Math.sin(time * 2 + i) * len * 0.08;
+    ctx.beginPath();
+    ctx.moveTo(x - len / 2, y);
+    ctx.quadraticCurveTo(x, y - Math.max(1, 8 / z), x + len / 2 + wob, y);
+    ctx.stroke();
+  }
+
+  // A few long dark troughs between wave rows for volume.
+  const rngTrough = makeRng(991);
+  for (let i = 0; i < 90; i++){
+    const z = 5 + Math.pow(rngTrough(), 1.2) * 44;
+    const y = horizon + (cam.y * cam.focal) / z + 3;
+    if (y > 640) continue;
+    const x = 512 + (rngTrough() - 0.5) * (300 + z * 30) * 2;
+    const len = (30 + rngTrough() * 70) * (15 / z);
+    ctx.strokeStyle = `rgba(16,38,48,${Math.min(0.4, 5 / z)})`;
+    ctx.lineWidth = Math.max(1, 36 / z);
+    ctx.beginPath();
+    ctx.moveTo(x - len / 2, y);
+    ctx.quadraticCurveTo(x, y + Math.max(1.2, 10 / z), x + len / 2, y);
+    ctx.stroke();
   }
   ctx.restore();
 }
 export function drawRipple(ctx, cam, x, z, radius, alpha){
-  const p = { x:512 + (x - cam.x) * cam.focal / z, y:cam.horizon + cam.y * cam.focal / z };
+  const p = { x:512 + (x - cam.x) * cam.focal / z, y:cam.horizon + 14 + cam.y * cam.focal / z };
   const rx = radius * cam.focal / z;
   ctx.save();
-  ctx.strokeStyle = `rgba(240,250,250,${alpha})`;
-  ctx.lineWidth = Math.max(1.2, 30 / z);
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, rx * 0.24, 0, 0, Math.PI * 2); ctx.stroke();
+  for (let ring = 0; ring < 3; ring++){
+    const rr = rx * (1 - ring * 0.24);
+    ctx.strokeStyle = `rgba(245,252,250,${alpha * (1 - ring * 0.28)})`;
+    ctx.lineWidth = Math.max(1.2, 34 / z) * (1 - ring * 0.2);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, rr, rr * 0.23, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.restore();
   return p;
 }

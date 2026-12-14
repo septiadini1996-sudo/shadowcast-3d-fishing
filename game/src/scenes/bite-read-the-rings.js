@@ -25,10 +25,10 @@ export function drawBite(ctx, state, buttons){
   x += chip(ctx, x, 96, 'SPOT ' + state.spot.name.toUpperCase(), '#bfe3c8') + 10;
   x += chip(ctx, x, 96, 'LURE ' + state.lure.name.toUpperCase(), '#cfe0f2') + 10;
   chip(ctx, x, 96, 'BAIT SILVER SHAD', '#f2c9c0');
-  panel(ctx, 636, 430, 358, 92, 0.85);
-  text(ctx, 'WHY THIS CAST WORKS', 654, 452, 16, '#ffd166');
-  text(ctx, 'Long shadow reaches deep water.', 654, 478, 16, '#f7efdd');
-  text(ctx, 'Wrong ring hooks OLD SANDAL +0.', 654, 502, 16, '#f7efdd');
+  panel(ctx, 668, 448, 326, 74, 0.84);
+  text(ctx, 'WHY THIS CAST WORKS', 686, 468, 15, '#ffd166');
+  text(ctx, 'Long shadow reaches deep water.', 686, 491, 15, '#f7efdd');
+  text(ctx, 'Wrong ring hooks OLD SANDAL +0.', 686, 511, 15, '#f7efdd');
   const hook = { x:392, y:520, w:240, h:52, action:'hook' };
   buttons.push(hook);
   ctx.save(); ctx.fillStyle = '#e2543e';

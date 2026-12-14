@@ -1,32 +1,97 @@
 import { screenPoly } from './polygon-painter-depth.js';
-// The boat bow fills the lower foreground so the camera reads as the angler's eyes.
+// The boat bow fills the lower foreground: planked deck in perspective, a lit
+// gunwale rail and a woven creel, so the camera reads as the angler's eyes.
 export function drawBoatBow(ctx, time){
   const bob = Math.sin(time * 0.9) * 3;
-  screenPoly(ctx, [[-30,640],[285,505 + bob],[545,488 + bob],[665,640]], '#6e3b2a');
-  screenPoly(ctx, [[-30,640],[285,505 + bob],[545,488 + bob],[455,640]], '#8a4a30');
-  screenPoly(ctx, [[285,505 + bob],[545,488 + bob],[590,548 + bob],[320,570 + bob]], '#a85f38');
-  screenPoly(ctx, [[320,570 + bob],[590,548 + bob],[625,605 + bob],[350,628 + bob]], '#7c452c');
+  const roll = Math.sin(time * 0.65) * 2;
+  // Hull sides falling away from the deck.
+  screenPoly(ctx, [[-40, 640], [250, 512 + bob], [420, 640]], '#4e2c1e');
+  screenPoly(ctx, [[420, 640], [560, 492 + bob + roll], [690, 640]], '#5d3524');
+  // Deck planks converging to the bow point.
+  const bow = [548, 490 + bob + roll];
+  const plankTones = ['#8a4f2e', '#935834', '#7e482a', '#9a6038', '#774226', '#8d5430'];
+  for (let i = 0; i < 6; i++){
+    const x0 = -40 + i * 122;
+    const x1 = x0 + 122;
+    screenPoly(ctx, [[x0, 640], [x1, 640], bow], plankTones[i]);
+  }
+  // Plank seams and cross battens.
   ctx.save();
-  ctx.strokeStyle = '#e8d9b8'; ctx.lineWidth = 7; ctx.lineJoin = 'round';
-  ctx.beginPath(); ctx.moveTo(282,509 + bob); ctx.lineTo(547,492 + bob); ctx.lineTo(665,640); ctx.stroke();
-  ctx.strokeStyle = 'rgba(60,32,20,0.55)'; ctx.lineWidth = 3;
-  for (let i = 0; i < 4; i++){
+  ctx.strokeStyle = 'rgba(52,28,16,0.6)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i <= 6; i++){
     ctx.beginPath();
-    ctx.moveTo(120 + i * 90, 640);
-    ctx.lineTo(330 + i * 62, 500 + bob + i * 4);
+    ctx.moveTo(-40 + i * 122, 640);
+    ctx.lineTo(bow[0], bow[1]);
     ctx.stroke();
   }
+  ctx.strokeStyle = 'rgba(70,38,20,0.5)';
+  for (const t of [0.3, 0.55, 0.8]){
+    const y = 640 + (bow[1] - 640) * t;
+    const left = -40 + (bow[0] + 40) * t;
+    const right = 692 + (bow[0] - 692) * t;
+    ctx.lineWidth = 2 + t * 2;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+  }
+  // Warm light pooling on the deck from the low sun.
+  const pool = ctx.createRadialGradient(430, 560 + bob, 20, 430, 560 + bob, 330);
+  pool.addColorStop(0, 'rgba(255,205,140,0.22)');
+  pool.addColorStop(1, 'rgba(255,205,140,0)');
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.moveTo(-40, 640);
+  ctx.lineTo(bow[0], bow[1]);
+  ctx.lineTo(692, 640);
+  ctx.closePath();
+  ctx.fill();
+  // Gunwale rails with a lit top edge.
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3f2417';
+  ctx.lineWidth = 15;
+  ctx.beginPath();
+  ctx.moveTo(238, 520 + bob);
+  ctx.lineTo(bow[0], bow[1]);
+  ctx.lineTo(678, 640);
+  ctx.stroke();
+  ctx.strokeStyle = '#e8d9b8';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(238, 516 + bob);
+  ctx.lineTo(bow[0], bow[1] - 4);
+  ctx.lineTo(672, 636);
+  ctx.stroke();
+  // Bench seat across the deck.
+  screenPoly(ctx, [[300, 578 + bob], [596, 556 + bob + roll], [622, 592 + bob], [326, 616 + bob]], '#7c452c');
+  screenPoly(ctx, [[300, 578 + bob], [596, 556 + bob + roll], [604, 568 + bob], [310, 590 + bob]], '#b57a48');
   ctx.restore();
-  drawCreel(ctx, 120, 548 + bob);
+  drawCreel(ctx, 104, 540 + bob);
 }
 function drawCreel(ctx, x, y){
   ctx.save();
-  ctx.fillStyle = '#b07a3f';
-  ctx.beginPath(); ctx.roundRect(x, y, 118, 74, 12); ctx.fill();
-  ctx.strokeStyle = '#7c5226'; ctx.lineWidth = 3;
-  for (let i = 1; i < 4; i++){ ctx.beginPath(); ctx.moveTo(x, y + i * 19); ctx.lineTo(x + 118, y + i * 19); ctx.stroke(); }
-  for (let i = 1; i < 5; i++){ ctx.beginPath(); ctx.moveTo(x + i * 24, y); ctx.lineTo(x + i * 24, y + 74); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(30,18,10,0.35)';
+  ctx.beginPath();
+  ctx.ellipse(x + 60, y + 82, 66, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const grad = ctx.createLinearGradient(x, y, x + 118, y);
+  grad.addColorStop(0, '#8a5c2c');
+  grad.addColorStop(0.45, '#c08b47');
+  grad.addColorStop(1, '#7c5226');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(x, y, 118, 78, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,58,24,0.75)';
+  ctx.lineWidth = 3;
+  for (let i = 1; i < 4; i++){
+    ctx.beginPath(); ctx.moveTo(x, y + i * 20); ctx.lineTo(x + 118, y + i * 20); ctx.stroke();
+  }
+  for (let i = 1; i < 5; i++){
+    ctx.beginPath(); ctx.moveTo(x + i * 24, y); ctx.lineTo(x + i * 24, y + 78); ctx.stroke();
+  }
   ctx.fillStyle = '#5d3d1e';
-  ctx.beginPath(); ctx.roundRect(x + 8, y - 12, 102, 20, 9); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x + 6, y - 14, 106, 22, 10); ctx.fill();
+  ctx.fillStyle = '#8a5c2c';
+  ctx.beginPath(); ctx.roundRect(x + 6, y - 14, 106, 9, 5); ctx.fill();
   ctx.restore();
 }

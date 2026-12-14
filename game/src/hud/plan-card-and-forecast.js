@@ -9,13 +9,11 @@ export function drawPlanBanner(ctx, state, tip, moves){
     565, 124, 15, '#ffd166', 'center');
 }
 export function drawForecast(ctx, rows){
-  const x = 736, y = 252;
-  rows.forEach((row, i) => {
-    panel(ctx, x, y + i * 40, 274, 34, i === 0 ? 0.9 : 0.78);
-    const label = i === 0 ? 'NOW' : i === 1 ? 'NEXT' : 'THEN';
-    text(ctx, label + ' ' + row.label + ' · SHADOW ' + row.shadow + 'm · TIP ' + row.tip + 'm',
-      x + 137, y + i * 40 + 18, 14.5, i === 0 ? '#ffffff' : '#e8dfc8', 'center');
-  });
+  // One slim strip under the PLAN banner: the next three shadow lengths.
+  const labels = ['NOW', 'NEXT', 'THEN'];
+  const line = rows.map((row, i) => labels[i] + ' ' + row.shadow + 'm').join('  ·  ');
+  panel(ctx, 342, 148, 358, 30, 0.8);
+  text(ctx, 'SHADOW  ' + line, 521, 164, 13, '#f3d9a4', 'center');
 }
 export function drawMoveButtons(ctx, moves, buttons){
   const labels = { cast:'CAST NOW', wait:'WAIT 1H', move:'MOVE SPOT', swap:'SWAP LURE' };
